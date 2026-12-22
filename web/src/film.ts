@@ -6,9 +6,9 @@ type TF = { d: number[]; f: number; l?: Record<string, number[]> };
 const T = track as unknown as { film: Record<Fmt, { frames: TF[] }> };
 
 export function film(click: () => void) {
-  const sec = $('#film'), cv = $<HTMLCanvasElement>('#film-canvas'), cx = cv.getContext('2d', { alpha: false })!, beats = $$('.beat'), svg = $('#lines') as unknown as SVGSVGElement, labs = $$('#labels li');
+  const sec = $('#film'), cv = $<HTMLCanvasElement>('#film-canvas'), cx = cv.getContext('2d', { alpha: false })!, beats = $$('.beat'), svg = $('#lines') as unknown as SVGSVGElement, labs = $$('#labels li'), shade = $('.shade');
   let f: Fmt = fmt(), fr: Frames | undefined, goal = 0, pos = 0, on = true, dirty = true, clicked = false, seen = 0;
-  const words = (t: number) => { for (const b of beats) { const a = +b.dataset.from!, z = +b.dataset.to!, e = .016; const o = Math.min(a <= 0 ? 1 : clamp((t - a) / e), z > 1 ? 1 : clamp((z - t) / e)); b.style.opacity = String(o); b.style.visibility = o > .01 ? 'visible' : 'hidden'; b.style.setProperty('--rise', `${(1 - o) * (t < (a + z) / 2 ? 26 : -26)}px`); } };
+  const words = (t: number) => { for (const b of beats) { const a = +b.dataset.from!, z = +b.dataset.to!, e = .016; const o = Math.min(a <= 0 ? 1 : clamp((t - a) / e), z > 1 ? 1 : clamp((z - t) / e)); b.style.opacity = String(o); if (b.classList.contains('b-fresh')) shade.style.opacity = String(o); b.style.visibility = o > .01 ? 'visible' : 'hidden'; b.style.setProperty('--rise', `${(1 - o) * (t < (a + z) / 2 ? 26 : -26)}px`); } };
 
   if (reduced) { // six stills with fades
     const box = $('.stills'), at = [0, .24, .42, .54, .74, 1]; sec.classList.add('still');
