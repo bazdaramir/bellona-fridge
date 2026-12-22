@@ -51,7 +51,7 @@ def build():
         x = R(c, c - s * .0012); slab('pull' + g, (*x, DZ0 + .002, DZ1 - .002), F + .0032, SEAM, M['bronze_z'], g, b=.0004, r=.0005)
         # inner pan with a raised dyke that carries the bins
         a, b_ = R(o - s * .016, i + s * .012)
-        inner = slab('pan' + g, (a, b_, DZ0 + .016, DZ1 - .014), DB + .0045, DB - .001, M['liner'], g, b=.002, r=.01, back=False)
+        inner = slab('pan' + g, (a, b_, DZ0 + .016, DZ1 - .014), DB + .0045, DB - .001, M['liner'], g, b=.002, r=.01, back=False, holes=hl)
         gasket('seal' + g, (*R(o - s * .005, i + s * .002), DZ0 + .005, DZ1 - .004), g)
         a, b_ = R(s * .392, s * .036); dy = [(0, DB + .003), (.001, -.272), (.004, -.266), (.009, -.264), (.015, -.264), (.020, -.266), (.024, -.274), (.030, DB + .006), (.033, DB + .003)]
         ring('dyke' + g, (a, b_, .862, 1.770), dy, M['liner'], g, r=.030, n=8)
@@ -83,7 +83,7 @@ def build():
     for i in range(8): slab('ui_dot%d' % i, (cx - .070, cx - .070 + (.018 if i == 4 else .011), cz - .0215 + i * .006, cz - .0207 + i * .006), yy, yy + .0002, M['ui' if i == 4 else 'ui_dim'], g, b=.00005, r=.0003, s=1, n=2)
     tub('niche', NI, F + .0008, -.283, .0016, M['niche'], g, r=.012, b=.010)
     ring('nichetrim', NI, [(-.0016, F + .0006), (-.0016, F - .0010), (-.0008, F - .0016), (.0012, F - .0016), (.0020, F - .0008), (.0020, F + .006)], M['bronze_x'], g, r=.0136, n=8)
-    slab('bulge', (NI[0] - .012, NI[1] + .012, NI[2] - .012, 1.545), -.262, DB, M['liner'], g, b=.010, r=.020, back=False)
+    tub('bulge', (NI[0] - .012, NI[1] + .012, NI[2] - .012, 1.545), DB, -.262, .003, M['liner'], g, r=.020, b=.012)
     nx = (NI[0] + NI[1]) / 2; ny = -.326
     lathe('spout', [(.0, 1.4235), (.024, 1.4235), (.024, 1.399), (.0215, 1.392), (.0185, 1.392), (.0185, 1.42), (0, 1.42)], M['black_satin'], g, (nx, ny, 0), 40); lathe('nozzle', [(0, 1.4235), (.006, 1.4235), (.006, 1.400), (.0045, 1.396), (.003, 1.396), (.003, 1.41)], M['chrome'], g, (nx + .045, ny, 0), 24)
     slab('paddle', (nx - .017, nx + .017, 1.300, 1.388), -.293, -.2895, M['black_satin'], g, b=.0012, r=.006); slab('nled', (NI[0] + .02, NI[1] - .02, -.300, -.296), 1.4225, 1.4215, M['niche_led'], g, 'z', b=.0002, r=.0005)
@@ -104,7 +104,7 @@ def build():
     P = [];  [P.append((*boxpart((x, .3435, z), (.075, .0015, .0045)), 0)) for x in (-.36, -.24, -.12, 0, .12, .24, .36) for z in [.105 + .011 * i for i in range(19)]]; merge('louvre', P, M['paint_black'], 'shell')
     P = [(*boxpart((0, .3435, .098), (.90, .0015, .02)), 0), (*boxpart((0, .3435, .316), (.90, .0015, .018)), 0)] + [(*boxpart((x, .3435, .207), (.03, .0015, .21)), 0) for x in (-.438, -.30, -.18, -.06, .06, .18, .30, .438)]; merge('louvreframe', P, M['galv'], 'shell')
     sm = dict(r=.022, b=.03)
-    tub('foamF', (-.450, .450, .806, 1.822), CF + .024, .335, .0408, M['foam'], 'foam', **sm); tub('foamZ', (-.450, .450, .094, .803), CF + .024, .155, .0408, M['foam'], 'foam', **sm)
+    tub('foamF', (-.450, .450, .806, 1.822), CF + .024, .335, .0408, M['foam'], 'foam', **sm); tub('foamZ', (-.450, .450, .094, .803), CF + .024, .1925, .0408, M['foam'], 'foam', **sm)
     tub('linerF', FR, CF + .001, .285, .0022, M['liner'], 'liner', r=.026, b=.03, lip=.034); tub('linerZ', FZ, CF + .001, .150, .0022, M['liner'], 'freezer', r=.026, b=.03, lip=.018)
     slab('divider', (-.402, .402, .436, .458), CF + .006, .140, M['liner'], 'freezer', b=.004, r=.006)
     # ---------------- base

@@ -29,13 +29,16 @@ def build():
     # inside: strips along the walls and ceiling of the liner
     for s in (-1, 1): area('in%d' % s, (s * .398, -.224, 1.33), (s * .10, .06, 1.33), (.014, .80), COOL, 4.6, 'liner')
     area('intop', (0, -.205, 1.778), (0, .02, 1.2), (.66, .014), COOL, 5.5, 'liner'); area('infz', (0, -.218, .768), (0, -.20, .4), (.60, .014), COOL, 3, 'freezer')
-    area('drawglow', (0, -.262, .752), (0, .02, .60), (.62, .012), COOL, 3.2, 'drawerU'); area('inniche', (-.2425, -.310, 1.4205), (-.2425, -.325, 1.1), (.14, .008), COOL, .35, 'doorL'); area('dispglow', (-.2425, -.376, 1.485), (-.2425, -1.2, 1.35), (.13, .05), COOL, .05, 'doorL')
+    area('drawglow', (0, -.262, .752), (0, .02, .60), (.62, .012), COOL, 1.5, 'drawerU'); area('inniche', (-.2425, -.310, 1.4205), (-.2425, -.325, 1.1), (.14, .008), COOL, 3., 'doorL'); area('dispglow', (-.2425, -.376, 1.485), (-.2425, -1.2, 1.35), (.13, .05), COOL, .05, 'doorL')
     # the rims would show up as two lamps in the polished floor, so the floor does not receive them
     c = bpy.data.collections.new('no_rim'); c.objects.link(bpy.data.objects['floor']); c.collection_objects[0].light_linking.link_state = 'EXCLUDE'
     for n in ('rim', 'rim2', 'edgeL', 'edgeR'): LIGHTS[n][0].light_linking.receiver_collection = c
     n = bpy.data.collections.new('no_card'); [n.objects.link(o) for o in bpy.data.objects if o.name == 'floor' or (o.name.startswith('niche') and 'trim' not in o.name and 'led' not in o.name)]
     for l in n.collection_objects: l.light_linking.link_state = 'EXCLUDE'
-    LIGHTS['cardF'][0].light_linking.receiver_collection = n        # a dark niche lets the falling ice read
+    LIGHTS['cardF'][0].light_linking.receiver_collection = n
+    n2 = bpy.data.collections.new('no_key'); [n2.objects.link(o) for o in n.objects if o.name != 'floor']
+    for l in n2.collection_objects: l.light_linking.link_state = 'EXCLUDE'
+    LIGHTS['key'][0].light_linking.receiver_collection = n2        # a dark niche lets the falling ice read
     # what pours out of the open cabinet: floor, mist and the backs of the doors
     area('spill', (0, -.285, 1.30), (0, -1.25, .55), (.76, .85), COOL, 34, 'liner', soft=(.3, .3)); LIGHTS['spill'][0].visible_glossy = False
     # line of light in the door gaps, for the ending
