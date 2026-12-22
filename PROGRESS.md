@@ -12,5 +12,5 @@
 5. blender -P film/track.py, then in web/: npm run frames, npm run build, npm run check
 
 ## State
-- [x] 1.1 setup  [x] 1.2-1.5 model, materials, light  [x] mist and ice solved  [x] film animation  [ ] five rounds  [ ] final render
+- [x] 1.1 setup  [x] 1.2-1.5 model, materials, light  [x] mist and ice solved  [x] film animation  [x] five rounds (film/rounds)  [ ] final render: running since 2026-12-22 17:32, log in renders/final.log, scene frozen as film/build/bellona-final.blend
 - [x] website code  [ ] final frames in the website  [ ] tests  [ ] publish to bazdaramir/bellona-fridge
