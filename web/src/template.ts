@@ -25,7 +25,7 @@ export function page(c: C) {
     <svg id="lines" aria-hidden="true"></svg>
     <ul id="labels" aria-label="${c.brand}">${Object.entries(f.labels.items).map(([k, t]) => `<li data-k="${k}">${t}</li>`).join('')}</ul>
     <div class="stills" aria-hidden="true"></div>
-    <a class="skip" href="#machine">${f.skip}</a>
+    <div class="film-ctl"><button id="play" type="button"><i aria-hidden="true"></i><span>${f.play}</span></button><a class="skip" href="#machine">${f.skip}</a></div>
   </div>
 </section>
 

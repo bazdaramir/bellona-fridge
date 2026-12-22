@@ -38,6 +38,8 @@ export class Frames {
     let best = -1, d = 1e9; for (const k of this.bmp.keys()) { const e = Math.abs(k - i); if (e < d) { d = e; best = k; } }
     this.last = best; return best < 0 ? undefined : this.bmp.get(best);
   }
+  /** Is this frame, or its neighbour when saving data, already here? */
+  has(i: number) { i = clamp(Math.round(i), 0, this.n - 1); return !!this.blobs[i] || (this.stride > 1 && !!this.blobs[Math.min(i + 1, this.n - 1)]); }
   exact(i: number) { return this.last === Math.round(i); }
   get ready() { return this.loaded >= Math.ceil(this.n / 8); }
   /** Frees decoded pictures while the section is off screen. */

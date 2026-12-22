@@ -37,5 +37,5 @@ export function film(click: () => void) {
   visible(sec, (v) => { on = v; if (!v) fr?.rest(); dirty = true; }); let to = 0; addEventListener('resize', () => { clearTimeout(to); to = window.setTimeout(() => { if (fmt() !== f) start(); dirty = true; }, 120); });
   let t0 = performance.now(); const tick = (t: number) => { requestAnimationFrame(tick); const dt = Math.min(.1, (t - t0) / 1000); t0 = t; if (!on || !fr) return; const dl = goal - pos, was = Math.round(pos * (fr.n - 1)); pos = Math.abs(dl) < 1e-5 ? goal : pos + dl * (1 - Math.exp(-dt / .17)); if (Math.round(pos * (fr.n - 1)) !== was || dirty) draw(dl); if (dl !== 0 || dirty) { words(pos); labels(pos); } if (!clicked && pos > .012) { clicked = true; click(); } };
   words(0); labels(0); requestAnimationFrame(tick);
-  return { get pos() { return pos; }, stats: () => ({ ...fr!.stats(), seen }) };
+  return { get pos() { return pos; }, near: (p: number) => !!fr?.has(p * (fr.n - 1)), stats: () => ({ ...fr!.stats(), seen }) };
 }
