@@ -40,7 +40,7 @@ def build():
     for l in n2.collection_objects: l.light_linking.link_state = 'EXCLUDE'
     LIGHTS['key'][0].light_linking.receiver_collection = n2        # a dark niche lets the falling ice read
     # what pours out of the open cabinet: floor, mist and the backs of the doors
-    area('spill', (0, -.285, 1.30), (0, -1.25, .55), (.76, .85), COOL, 34, 'liner', soft=(.3, .3)); LIGHTS['spill'][0].visible_glossy = False
+    area('spill', (0, -.240, 1.30), (0, -1.25, 1.30), (.76, .85), COOL, 60, 'liner', soft=(.3, .3)); LIGHTS['spill'][0].visible_glossy = LIGHTS['spill'][0].visible_transmission = False
     # line of light in the door gaps, for the ending
     for n, r_ in (('v', (-.0018, .0018, .8015, 1.829)), ('h', (-.4535, .4535, .7965, .7995))): slab('crack' + n, r_, -.3425, -.3395, M['crack'], 'machine', b=.0002, r=.0003, s=1, n=2)
 
