@@ -19,7 +19,9 @@ def cooker(x):
     for s in (-1, 1): rod('ch', [(x + s * .150, 0, z + .135), (x + s * .186, 0, z + .135), (x + s * .186, 0, z + .115), (x + s * .154, 0, z + .115)], .007, B, fillet=.010, res=8)
 c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); sc.camera = o; c.sensor_width = 36; k = 3 if pv else 1; out = os.path.join(ROOT, 'renders', 'stills' + ('_pv' if pv else '')); os.makedirs(out, exist_ok=True)
 washer(1.18); oven(0); cooker(-1.18)      # right to left, the reading order
-for x in (1.18, 0, -1.18): light.area('e%.1f' % x, (x + .62, .72, 1.02), (x + .02, .02, .55), (.05, 1.0), light.WARM, 11, soft=(.4, .3)); light.area('t%.1f' % x, (x + .1, .75, 1.55), (x, .1, .7), (.7, .05), light.RIM, 5, soft=(.4, .4))
+for x in (1.18, 0, -1.18): light.area('e%.1f' % x, (x + .62, .72, 1.02), (x + .02, .02, .55), (.05, 1.0), light.WARM, 8, soft=(.4, .3)); light.area('g%.1f' % x, (x + .85, -.62, 1.15), (x + .12, -.28, .60), (.06, 1.1), light.RIM, 16, soft=(.5, .4)); light.area('f%.1f' % x, (x - 1.1, -1.9, 1.7), (x, -.3, .6), (.5, .9), light.WARM, 5, soft=(.5, .5)); light.area('t%.1f' % x, (x + .1, .75, 1.55), (x, .1, .7), (.7, .05), light.RIM, 9, soft=(.4, .4))
+nf = bpy.data.collections.new('nf'); nf.objects.link(bpy.data.objects['floor']); nf.collection_objects[0].light_linking.link_state = 'EXCLUDE'
+for k, v in light.LIGHTS.items(): v[0].light_linking.receiver_collection = nf        # the lamps never show on the floor, the machines do
 light.area('glow', (0, 1.9, .3), (0, 3.2, .9), (3.4, .3), (1., .55, .25), 2.2)
-for f, (W, H), loc, at, L in (('desktop', (2400, 1000), (0, -6.2, 1.15), (0, 0, .62), 58), ('mobile', (1080, 1440), (0, -9.6, 1.35), (0, 0, .62), 90)):
+for f, (W, H), loc, at, L in (('desktop', (2400, 1000), (0, -6.2, 1.15), (0, 0, .60), 68), ('mobile', (1080, 1440), (0, -9.6, 1.35), (0, 0, .72), 118)):
     o.location = loc; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Vector(at) - Vector(loc)).to_track_quat('-Z', 'Y'); render.setup(sc, 24 if pv else 160, .05 if pv else .012, W // k, H // k, False); render.shoot(os.path.join(out, 'family-%s.png' % f))

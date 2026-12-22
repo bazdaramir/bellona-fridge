@@ -9,7 +9,7 @@ LOOKS = ['front', 'tq', 'side', 'open', 'macro', 'handle', 'hinge', 'display', '
 EX = {'xL': (-.16, -1.72, 0), 'xR': (.16, -1.72, 0), 'xU': (0, -1.42, 0), 'xD': (0, -1.42, 0), 'shelf1': (0, -.98, 0), 'shelf2': (0, -.98, 0), 'shelf3': (0, -.98, 0), 'crisper': (0, -1.06, 0), 'duct': (0, -.60, 0), 'liner': (0, -.18, 0), 'freezer': (0, -.18, 0), 'foam': (0, .42, 0), 'evap': (0, .86, 0), 'fan': (0, .86, 0), 'comp': (0, 1.18, 0), 'shell': (0, 1.80, 0), 'coil': (0, 2.14, 0), 'base': (0, .42, 0)}
 ORDER = ['xL', 'xR', 'xU', 'xD', 'crisper', 'shelf1', 'shelf2', 'shelf3', 'duct', 'coil', 'shell', 'comp', 'evap', 'fan', 'liner', 'freezer', 'foam', 'base']
 FMT = {'desktop': (1920, 1080), 'mobile': (900, 1600)}
-BASE = dict(yaw=0., dL=0., dR=0., dU=0., dD=0., ex=0., fmt='desktop', xray=0., fan=0., inside=0., fz=0., key=1., edge=1., rim=1., wall=1., cardT=1., cardF=0., disp=1., niche=1., crack=0., stream=0., phase=0., mist=0., dens=0., ice=-1, slide=1., num=1, cam=None)
+BASE = dict(yaw=0., dL=0., dR=0., dU=0., dD=0., ex=0., fmt='desktop', xray=0., fan=0., inside=0., fz=0., key=1., edge=.8, rim=1., wall=1., cardT=1., cardF=0., disp=1., niche=1., crack=0., stream=0., phase=0., mist=0., dens=0., ice=-1, slide=1., num=1, cam=None)
 
 def heavy(t):
     """A heavy door: the seal lets go, it gathers speed, coasts, and settles without a bounce."""
@@ -129,7 +129,7 @@ def film_keys(fmt):
          (.43, (.04, -6.5, 1.36), (0, -.10, .86 if d else .93), None, 57 if d else 77, 8, .165 if d else 0, 0 if d else .125),
          (.505, tuple(A + w(-.03, -.60, .080)), tuple(A), tuple(A + w(0, -.042, 0)), 66 if d else 58, 13, 0, .02 if d else .06),
          (.565, tuple(B + w(.055, -.50, .045)), tuple(B), tuple(B + w(.02, -.042, 0)), 66 if d else 58, 13, 0, .02 if d else .06)]
-    K += [(.685, (-.15, -9.3, 2.30), (.06, 0, .90), None, 61, 8, 0, 0), (.79, (.35, -9.1, 2.45), (.06, 0, .90), None, 62, 8, 0, 0), (.91, (0, -6.8, 1.26), (0, 0, .86), None, 58, 8, .175, 0), (1., (0, -6.1, 1.18), (0, 0, .90), None, 58, 8, .175, 0)] if d else [(.685, (-.1, -10.2, 3.5), (.0, 0, 1.0), None, 64, 8, 0, .05), (.79, (.3, -10.0, 3.6), (.0, 0, 1.0), None, 65, 8, 0, .05), (.91, (0, -6.8, 1.26), (0, 0, .93), None, 82, 8, 0, .125), (1., (0, -6.1, 1.18), (0, 0, .95), None, 80, 8, 0, .11)]
+    K += [(.685, (-.15, -9.3, 2.30), (.06, 0, .90), None, 61, 8, 0, 0), (.79, (.35, -9.1, 2.45), (.06, 0, .90), None, 62, 8, 0, 0), (.91, (0, -6.8, 1.26), (0, 0, .86), None, 58, 8, .175, 0), (1., (0, -6.1, 1.18), (0, 0, .90), None, 58, 8, .175, 0)] if d else [(.685, (-.1, -10.2, 3.5), (.0, 0, 1.0), None, 57, 8, 0, .05), (.79, (.3, -10.0, 3.6), (.0, 0, 1.0), None, 58, 8, 0, .05), (.91, (0, -6.8, 1.26), (0, 0, .93), None, 82, 8, 0, .125), (1., (0, -6.1, 1.18), (0, 0, .95), None, 80, 8, 0, .11)]
     o = []
     for t, l, a, f, L, fs, sx, sy in K: l, a = Vector(l), Vector(a); f = Vector(f) if f else l + (a - l).normalized() * ((a - l).length - .35); o.append((t, [*l, *a, *f, L, fs, sx, sy]))
     return o
@@ -140,19 +140,19 @@ def film(t, fmt, KEY={}):
     turn = clamp((t - .125) / .160); turn = 1 - (1 - turn) ** 2.6 * (1 + 1.6 * turn)          # leaves gently, brakes long
     XY = 58. if fmt == 'desktop' else 33.
     s['yaw'] = FINAL - 360 + 160 * S(t, .050, .130) + 200 * turn + (XY - FINAL) * (S(t, .585, .70) - S(t, .795, .90))
-    s['slide'] = S(t, .080, .205); s['edge'] = 1.5 * S(t, .075, .115) - .5 * S(t, .22, .29); s['rim'] = S(t, .135, .225); s['wall'] = S(t, .17, .28); s['key'] = S(t, .19, .285); s['cardT'] = S(t, .085, .19); s['niche'] = S(t, .20, .27)
+    s['slide'] = S(t, .080, .205); s['edge'] = 1.5 * S(t, .075, .115) - .7 * S(t, .22, .29); s['rim'] = S(t, .135, .225); s['wall'] = S(t, .17, .28); s['key'] = S(t, .19, .285); s['cardT'] = S(t, .085, .19); s['niche'] = S(t, .20, .27)
     go = heavy((t - .285) / .130); back = .20 * (S(t, .815, .855) - heavy((t - .882) / .036)) if t > .8 else 0
     s['dL'] = heavy((t - .285) / .130) * (1 - S(t, .625, .70)) + max(0, back); s['dR'] = heavy((t - .297) / .130) * (1 - S(t, .625, .70)) + max(0, back)
     s['inside'] = 1.15 * S(t, .287, .325) * (1 - S(t, .905, .920)); s['fz'] = S(t, .61, .65) * (1 - S(t, .875, .895)); dim = S(t, .29, .40) * (1 - S(t, .58, .68)) + .25 * S(t, .58, .68) * (1 - S(t, .80, .90)); s['key'] *= 1 - .45 * dim; s['cardT'] *= 1 - .5 * dim; s['rim'] *= 1 - .2 * dim
-    s['mist'] = 1 + 99 * clamp((t - .292) / .168) + 28 * clamp((t - .46) / .14); s['dens'] = 7 * S(t, .29, .33) * (1 - S(t, .55, .61))
+    s['mist'] = 1 + 99 * clamp((t - .292) / .168) + 28 * clamp((t - .46) / .14); s['dens'] = 10 * S(t, .29, .33) * (1 - S(t, .55, .61))
     s['ex'] = clamp((t - .605) / .110) - clamp((t - .795) / .105); s['fan'] = 32 * (t * 279) * PI / 180 if t > .55 else 0; s['stream'] = S(t, .690, .72) * (1 - S(t, .785, .805)); s['phase'] = t * 22
     out = S(t, .925, .965); s['key'] *= 1 - out; s['cardT'] *= 1 - out; s['edge'] *= 1 - .985 * out; s['rim'] *= 1 - .96 * out; s['wall'] *= 1 - .93 * out; s['niche'] *= 1 - out; s['disp'] = 1 - S(t, .94, .97); s['crack'] = S(t, .925, .955)
     return s
 
 # ---------- clips ----------
-WORK = dict(BASE, num=0, cardT=0., cardF=1., edge=1., rim=1.)
+WORK = dict(BASE, num=0, cardT=0., cardF=1., edge=.8, rim=1.)
 def doors(i):
-    t = i / 39; dim = smooth(t, .05, .6); return dict(WORK, dL=heavy(t / .95), dR=heavy((t - .05) / .95), inside=1.15 * smooth(t, .01, .16), mist=1 + 94 * smooth(t, .02, 1.15), dens=7 * smooth(t, .04, .2), key=1 - .5 * dim, cardF=1 - .5 * dim)
+    t = i / 39; dim = smooth(t, .05, .6); return dict(WORK, dL=heavy(t / .95), dR=heavy((t - .05) / .95), inside=1.15 * smooth(t, .01, .16), mist=1 + 94 * smooth(t, .02, 1.15), dens=10 * smooth(t, .04, .2), key=1 - .5 * dim, cardF=1 - .5 * dim)
 def drawer(i): t = i / 31; return dict(WORK, dU=heavy(t), fz=1.5 * smooth(t, .02, .2), key=1 - .3 * smooth(t, .1, .7), cardF=1 - .4 * smooth(t, .1, .7))
 def icefall(i): return dict(WORK, ice=i)
 def xin(i): k = smooth(i / 15); return dict(WORK, xray=.94 * k, fan=(i - 16) * 15 * PI / 180, stream=k, phase=(i - 16) / 48 * 2, inside=.5 * k, key=1 - .5 * k, cardF=1 - .8 * k)
@@ -195,10 +195,10 @@ def still(n, fmt):
     d = fmt == 'desktop'; s = dict(BASE, fmt=fmt, yaw=FINAL); w = lambda *p: world(p, s['yaw']); cam = lambda p, o, L, f=8, sx=0, sy=0, foc=None: dict(loc=tuple(Vector(p) + Vector(o)), at=tuple(p), lens=L, f=f, focus=tuple(foc or p), sx=sx, sy=sy)
     if n.startswith('fin-'): s['cam'] = dict(loc=(0, -6.8, 1.26), at=(0, 0, .86 if d else .93), lens=58 if d else 82, f=8, focus=None, sx=.165 if d else 0, sy=0 if d else .02)
     elif n == 'front': s = dict(WORK, fmt=fmt, cam=cam_front(fmt))
-    elif n == 's-air': s.update(dL=1, dR=1, inside=1.35, key=.2, cardT=.2, fan=1, stream=1., phase=.35); p = w(-.03, .10, 1.43); s['cam'] = cam(p, w(.12, -1.35, .10) if d else w(.10, -1.75, .12), 52 if d else 62, 8, .13 if d else 0, 0 if d else -.06, w(-.03, .12, 1.43))
-    elif n == 's-quiet': s.update(key=.10, cardT=.12, edge=.5, rim=.55, wall=.2, niche=.55); p = w(-.2425, -.37, 1.40); s['cam'] = cam(p, (-.42, -1.15, .10) if d else (-.35, -1.45, .12), 58 if d else 62, 7, .17 if d else 0, .0 if d else -.10)
+    elif n == 's-air': s.update(dL=1, dR=1, inside=1.05, key=.2, cardT=.2, fan=1, stream=0., phase=.35); p = w(-.03, .10, 1.43); s['cam'] = cam(p, w(.12, -1.35, .10) if d else w(.10, -1.75, .12), 52 if d else 62, 8, .13 if d else 0, 0 if d else -.06, w(-.03, .12, 1.43))
+    elif n == 's-quiet': s.update(key=.22, cardT=.2, edge=.5, rim=.55, wall=.2, niche=.55); p = w(-.2425, -.37, 1.40); s['cam'] = cam(p, (-.42, -1.15, .10) if d else (-.35, -1.45, .12), 58 if d else 62, 7, .25 if d else 0, .0 if d else -.10)
     elif n == 's-close': s.update(dL=0, dR=.16, inside=1.15, key=.25, cardT=.25, rim=1.2, mist=60, dens=5); p = w(.02, -.45, 1.42); s['cam'] = cam(p, (-.10, -1.55, .30) if d else (-.10, -2.1, .32), 58 if d else 66, 8, .15 if d else 0, .0 if d else -.08)
-    elif n == 'night': s.update(key=0, cardT=0, edge=.015, rim=.035, wall=.05, crack=1, disp=0, niche=0, cam=dict(loc=(0, -6.6, 1.2), at=(0, 0, .88), lens=54 if d else 76, f=8, focus=None, sx=.17 if d else 0, sy=0 if d else .10))
+    elif n == 'night': s.update(key=0, cardT=0, edge=.03, rim=.06, wall=.16, crack=1, disp=0, niche=0, cam=dict(loc=(0, -6.6, 1.2), at=(0, 0, .88), lens=54 if d else 76, f=8, focus=None, sx=.17 if d else 0, sy=0 if d else .10))
     return s
 STILLS = ['fin-cream', 'fin-graphite', 'fin-green', 'front', 's-air', 's-quiet', 's-close', 'night']
 def stills(names, fmts, pv, setup, shoot, out='stills'):

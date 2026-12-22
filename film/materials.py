@@ -1,7 +1,7 @@
 """All materials. Anything that must dissolve for the translucent view goes through see_through()."""
 from lib import *
 M = {}; XRAY = []   # XRAY: (mix node, strength) switched per frame by animate.py
-FINISH = {'cream': ((.91, .845, .755), .27), 'graphite': ((.050, .050, .054), .30), 'green': ((.022, .060, .042), .27)}
+FINISH = {'cream': ((.92, .840, .725), .27), 'graphite': ((.050, .050, .054), .30), 'green': ((.022, .060, .042), .27)}
 
 class N:
     """Tiny node-graph writer."""
