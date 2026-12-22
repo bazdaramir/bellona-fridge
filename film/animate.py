@@ -207,5 +207,6 @@ def stills(names, fmts, pv, setup, shoot, out='stills'):
     sc = bpy.context.scene
     for fmt in fmts:
         for n in names:
+            if not pv and os.path.exists(os.path.join(ROOT, 'renders', out, '%s-%s.png' % (n, fmt))): continue
             for a in list(bpy.data.actions): bpy.data.actions.remove(a)
             W, H = FMT[fmt]; k = 3 if pv else 1; sc.render.resolution_x, sc.render.resolution_y = W, H; sc.frame_set(0); materials.finish(n[4:] if n.startswith('fin-') else 'cream'); apply(still(n, fmt)); setup(sc, 24 if pv else 128, .06 if pv else .015, W // k, H // k, False); sc.render.use_border = False; d = os.path.join(ROOT, 'renders', out + ('_pv' if pv else '')); os.makedirs(d, exist_ok=True); shoot(os.path.join(d, '%s-%s.png' % (n, fmt)))
