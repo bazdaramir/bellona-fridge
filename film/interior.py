@@ -7,11 +7,11 @@ def build():
     for g, z in (('shelf1', S1), ('shelf2', S2), ('shelf3', S3)):
         x0, x1, y0, y1 = -.397, .397, -.168, .250
         slab('glass' + g, (x0 + .003, x1 - .003, y0 + .003, y1), z - .005, z, M['shelf_glass'], g, 'z', b=.0006, r=.006)
-        slab('trim' + g, (x0, x1, z - .0125, z + .0020), y0 - .004, y0 + .0035, M['steel_x'], g, b=.0014, r=.003); slab('trimb' + g, (x0, x1, z - .010, z + .010), y1 - .001, y1 + .006, M['steel_x'], g, b=.001, r=.002)
+        slab('trim' + g, (x0, x1, z - .0125, z + .0020), y0 - .004, y0 + .0035, M['steel_x'], g, b=.0014, r=.003); slab('trimb' + g, (x0, x1, z - .005, z + .010), y1 - .001, y1 + .006, M['steel_x'], g, b=.001, r=.002)
         for s in (-1, 1): slab('rib', (min(s * .3965, s * .4035), max(s * .3965, s * .4035), z - .016, z - .0055), -.165, .245, M['liner'], 'liner', b=.002, r=.003)
     # crispers
     for i, (a, b) in enumerate(((-.392, -.004), (.004, .392))):
-        tub('crisper%d' % i, (a, b, -.160, .245), 1.052, .866, .0028, M['poly'], 'crisper', 'z', r=.022, b=.020, lip=.006, taper=.006)
+        tub('crisper%d' % i, (a, b, -.160, .205), 1.052, .866, .0028, M['poly'], 'crisper', 'z', r=.022, b=.020, lip=.006, taper=.006)
         slab('crisplip%d' % i, (a + .02, b - .02, 1.028, 1.050), -.1705, -.1655, M['poly'], 'crisper', b=.002, r=.006); slab('crispbar%d' % i, (a + .02, b - .02, 1.050, 1.0545), -.1725, -.160, M['steel_x'], 'crisper', b=.001, r=.002)
     # door bins
     bins = {'doorR': (.046, .384, (.885, 1.165, 1.460)), 'doorL': (-.384, -.046, (.872, 1.570))}
@@ -29,4 +29,4 @@ def build():
     slab('ledtop', (-.33, .33, -.215, -.203), 1.7815, 1.7825, M['led'], 'liner', 'z', b=.0002, r=.0005)
     slab('ledfz', (-.30, .30, -.225, -.215), .7715, .7725, M['led'], 'freezer', 'z', b=.0002, r=.0005)
     # ice bin in the upper freezer drawer
-    tub('icebin', (-.355, -.13, -.235, .10), .660, .520, .003, M['poly'], 'drawerU', 'z', r=.02, b=.02, lip=.005)
+    tub('icebin', (-.355, -.13, -.235, .10), .705, .520, .003, M['poly'], 'drawerU', 'z', r=.02, b=.02, lip=.005)

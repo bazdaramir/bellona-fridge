@@ -34,13 +34,23 @@ export function machine() {
   const at = (p: number[]) => { const o: number[] = []; for (let i = 0; i < p.length; i += 2) o.push(fit.x + p[i] * fit.w, fit.y + p[i + 1] * fit.h); return o; };
   function place() {
     const F = T[f].frames, k = active === 'doors' ? clamp(Math.round(pos), 0, F.length - 1) : 0, q = F[k], p = at(q.d), away = q.f < .22, body = at(T[f].hit.body);
-    if (away) { const w = Math.max(92, (at(F[0].d)[2] - at(F[0].d)[0]) * 1.25), h = w * .45, x = Math.max(12, body[0] - (f === 'mobile' ? 0 : w * 1.9)), y = f === 'mobile' ? body[1] - h - 14 : body[1] + (body[3] - body[1]) * .19; disp.style.transform = `translate(${x}px,${y}px) scale(${w / 200})`; dial.style.transform = `translate(${x + w / 2}px,${y + h / 2}px)`; dial.style.width = `${w}px`; dial.style.height = `${Math.max(48, h)}px`; }
+    if (away) { const w = Math.max(92, (at(F[0].d)[2] - at(F[0].d)[0]) * 1.25), h = w * .45, x = f === 'mobile' ? body[0] : Math.max(12, fit.x + .298 * fit.w - w - 14), y = f === 'mobile' ? body[1] - h - 14 : body[1] + (body[3] - body[1]) * .19; disp.style.transform = `translate(${x}px,${y}px) scale(${w / 200})`; dial.style.transform = `translate(${x + w / 2}px,${y + h / 2}px)`; dial.style.width = `${w}px`; dial.style.height = `${Math.max(48, h)}px`; }
     else { disp.style.transform = quad(200, 90, p); const w = Math.max(56, p[2] - p[0]), h = Math.max(48, p[5] - p[1]); dial.style.width = `${w}px`; dial.style.height = `${h}px`; dial.style.transform = `translate(${(p[0] + p[4]) / 2}px,${(p[1] + p[5]) / 2}px)`; }
-    disp.classList.toggle('float', away); disp.style.opacity = active === 'inside' ? String(1 - .75 * clamp(pos / 15)) : String(away ? smooth(q.f, .22, -.2) : smooth(q.f, .22, .5));
+    disp.classList.toggle('float', away); sec.classList.toggle('away', away); disp.style.opacity = active === 'inside' ? String(1 - .75 * clamp(pos / 15)) : String(away ? smooth(q.f, .22, -.2) : smooth(q.f, .22, .5));
+  }
+  /** Clips cover only the part of the picture that changes; their edges melt into the still, because the light in the room changes too. */
+  const pc = document.createElement('canvas'), px = pc.getContext('2d')!;
+  function feather(b: ImageBitmap, r: number[], W: number, H: number) {
+    if (pc.width !== W || pc.height !== H) { pc.width = W; pc.height = H; } px.globalCompositeOperation = 'copy'; px.drawImage(b, 0, 0, W, H); px.globalCompositeOperation = 'destination-out'; const e = Math.min(W, H) * .075;
+    const cut = (x0: number, y0: number, x1: number, y1: number) => { const g = px.createLinearGradient(x0, y0, x1, y1); for (let k = 0; k <= 6; k++) { const t = k / 6; g.addColorStop(t, `rgba(0,0,0,${1 - t * t * (3 - 2 * t)})`); } px.fillStyle = g; px.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) || W, Math.abs(y1 - y0) || H); };
+    if (r[0] > 0) cut(0, 0, e, 0); if (r[2] < 1) cut(W, 0, W - e, 0); if (r[1] > 0) cut(0, 0, 0, e); if (r[3] < 1) cut(0, H, 0, H - e); return pc;
   }
   function draw() {
     const { w, h, d } = size(cv), c = CLIPS['front-' + f]; fit = cover(c.w, c.h, w, h); dirty = false;
-    const put = (n: string, i: number, a = 1) => { const F = clips[n], b = F?.at(i, dir); if (!b) { dirty = true; return; } if (!F.exact(i)) dirty = true; const r = F.clip.region || [0, 0, 1, 1]; cx.globalAlpha = a; cx.drawImage(b, (fit.x + r[0] * fit.w) * d, (fit.y + r[1] * fit.h) * d, (r[2] - r[0]) * fit.w * d, (r[3] - r[1]) * fit.h * d); cx.globalAlpha = 1; };
+    const put = (n: string, i: number, a = 1) => {
+      const F = clips[n], b = F?.at(i, dir); if (!b) { dirty = true; return; } if (!F.exact(i)) dirty = true; const r = F.clip.region, box = (r || [0, 0, 1, 1]), X = (fit.x + box[0] * fit.w) * d, Y = (fit.y + box[1] * fit.h) * d, W = (box[2] - box[0]) * fit.w * d, H = (box[3] - box[1]) * fit.h * d;
+      cx.globalAlpha = a; if (r) cx.drawImage(feather(b, r, Math.round(W), Math.round(H)), X, Y, W, H); else cx.drawImage(b, X, Y, W, H); cx.globalAlpha = 1;
+    };
     cx.imageSmoothingQuality = 'high'; put('front', 0);
     if (active === 'inside') { if (pos >= end('inside')) put('xloop', Math.floor(loop) % CLIPS['xloop-' + f].n); else put('xin', pos); }
     else if (active === 'ice') put('ice', dir > 0 ? pos : end('ice'), 1 - fade); else if (active) put(active, pos);

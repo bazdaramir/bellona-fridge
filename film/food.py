@@ -273,14 +273,14 @@ def build():
     for i, x in enumerate((-.34, -.262, -.185, -.105)): scan(('lemon', 'food_lime_01', 'lemon', 'food_lime_01')[i], (x, y, .8748), 'doorL', (1.5, .2 * i, i * 1.7), .86)
     for i, x in enumerate((-.335, -.250, -.165, -.085)): jar('jl%d' % i, (x, y, 1.5728), 'doorL', (.120, .100, .125, .105)[i], (.036, .034, .036, .032)[i], ('juice', 'amber', 'brine', 'amber')[i], torshi if i == 2 else None, 50 + i)
     # --- freezer
-    q = random.Random(2); merge('icecubes', [cube((Vector((q.uniform(-.325, -.16), q.uniform(-.205, .07), .535 + .030 * (i // 26) + q.uniform(-.004, .004))), None), .026, q) for i in range(104)], M['ice'], 'drawerU')
+    q = random.Random(2); merge('icecubes', [cube((Vector((q.uniform(-.325, -.16), q.uniform(-.205, .07), .535 + .030 * (i // 26) + q.uniform(-.004, .004))), None), .026, q) for i in range(156)], M['ice'], 'drawerU')
     def box(x0, x1, y0, y1, z0, z1, g, fill, n):
         tub('fbox', (x0, x1, y0, y1), z1, z0, .0018, M['poly'], g, 'z', r=.014, b=.010); slab('flid', (x0 - .003, x1 + .003, y0 - .003, y1 + .003), z1, z1 + .008, M['white'], g, 'z', b=.002, r=.016); P = []
         for i in range(n):
             c = Vector((q.uniform(x0 + .007, x1 - .007), q.uniform(y0 + .007, y1 - .007), q.uniform(z0 + .007, z1 - .012))); s = q.uniform(.0040, .0052); P.append(([c + Vector((math.sin(PI*a/6)*math.cos(2*PI*b/9), math.sin(PI*a/6)*math.sin(2*PI*b/9), math.cos(PI*a/6))) * s for a in range(7) for b in range(9)], [(a*9+b, a*9+(b+1)%9, (a+1)*9+(b+1)%9, (a+1)*9+b) for a in range(6) for b in range(9)], 0))
         o = merge('fill', P, M[fill], g)
         if fill == 'aril': attr(o, 'tone', [x for a in P for x in [q.random()] * len(a[0])])
-    box(-.10, .10, -.235, -.075, .515, .590, 'drawerU', 'pea', 900); box(-.095, .095, -.230, -.080, .600, .665, 'drawerU', 'aril', 800); box(.125, .345, -.235, -.075, .515, .600, 'drawerU', 'aril', 1000); box(-.10, .10, -.055, .10, .515, .600, 'drawerU', 'aril', 700); box(.125, .345, -.055, .10, .515, .580, 'drawerU', 'pea', 900)
+    box(-.10, .10, -.235, -.075, .515, .590, 'drawerU', 'pea', 900); box(-.095, .095, -.230, -.080, .600, .665, 'drawerU', 'aril', 800); box(.125, .345, -.235, -.075, .515, .600, 'drawerU', 'aril', 1000); box(.128, .342, -.232, -.078, .606, .690, 'drawerU', 'pea', 900); box(.130, .340, -.052, .097, .586, .700, 'drawerU', 'aril', 900); box(-.096, .096, -.052, .097, .606, .712, 'drawerU', 'pea', 800); box(-.10, .10, -.055, .10, .515, .600, 'drawerU', 'aril', 700); box(.125, .345, -.055, .10, .515, .580, 'drawerU', 'pea', 900)
     box(-.35, -.13, -.235, -.05, .157, .250, 'drawerD', 'pea', 1000); box(-.10, .12, -.235, -.05, .157, .240, 'drawerD', 'aril', 1000); box(.15, .35, -.235, -.05, .157, .260, 'drawerD', 'pea', 900)
     # --- tumbler and falling cubes for the niche
     group('ice', parent='doorL'); vessel('tumbler', prof((.030, 0), (.0318, .003), (.0335, .05), (.0350, .110)), .0022, .009, (-.2425, -.326, 1.0866), 'doorL', seg=72)

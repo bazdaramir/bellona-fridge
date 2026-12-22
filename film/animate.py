@@ -6,7 +6,7 @@ from interior import S1, S2, S3
 OPEN = math.radians(125); FINAL = 22.
 LOOKS = ['front', 'tq', 'side', 'open', 'macro', 'handle', 'hinge', 'display', 'explode', 'end']
 # exploded layout: distance along the depth axis, front to back, in the order the parts really stack
-EX = {'xL': (-.16, -1.72, 0), 'xR': (.16, -1.72, 0), 'xU': (0, -1.42, 0), 'xD': (0, -1.42, 0), 'shelf1': (0, -.98, 0), 'shelf2': (0, -.98, 0), 'shelf3': (0, -.98, 0), 'crisper': (0, -1.06, 0), 'duct': (0, -.60, 0), 'liner': (0, -.18, 0), 'freezer': (0, -.18, 0), 'foam': (0, .42, 0), 'evap': (0, .86, 0), 'fan': (0, .86, 0), 'comp': (0, 1.18, 0), 'shell': (0, 1.80, 0), 'coil': (0, 2.14, 0), 'base': (0, .42, 0)}
+EX = {'xL': (-.16, -1.72, 0), 'xR': (.16, -1.72, 0), 'xU': (0, -1.42, 0), 'xD': (0, -1.42, 0), 'shelf1': (0, -.98, 0), 'shelf2': (0, -.98, 0), 'shelf3': (0, -.98, 0), 'crisper': (0, -1.06, 0), 'duct': (0, -.60, 0), 'liner': (0, -.18, 0), 'freezer': (0, -.18, 0), 'foam': (0, .42, 0), 'evap': (0, .86, 0), 'fan': (0, .86, 0), 'comp': (0, 1.06, 0), 'shell': (0, 1.80, 0), 'coil': (0, 2.14, 0), 'base': (0, .42, 0)}
 ORDER = ['xL', 'xR', 'xU', 'xD', 'crisper', 'shelf1', 'shelf2', 'shelf3', 'duct', 'coil', 'shell', 'comp', 'evap', 'fan', 'liner', 'freezer', 'foam', 'base']
 FMT = {'desktop': (1920, 1080), 'mobile': (900, 1600)}
 BASE = dict(yaw=0., dL=0., dR=0., dU=0., dD=0., ex=0., fmt='desktop', xray=0., fan=0., inside=0., fz=0., key=1., edge=.8, rim=1., wall=1., cardT=1., cardF=0., disp=1., niche=1., crack=0., stream=0., phase=0., mist=0., dens=0., ice=-1, slide=1., num=1, cam=None)
@@ -44,7 +44,9 @@ def streams(name, ex, fmt):
     o = mesh(name, V, F, M['stream'], 'machine', wn=False); a = o.data.attributes.new('flow', 'FLOAT', 'POINT'); a.data.foreach_set('value', A); o.visible_shadow = False; o.hide_render = True
 
 # ---------- cameras: dict(loc, at, lens, f, focus, shift) ----------
-def cam_front(fmt): return dict(loc=(0, -7.9, 1.12), at=(0, 0, .885), lens=66, f=8, focus=None, sx=0, sy=0) if fmt == 'desktop' else dict(loc=(0, -7.9, 1.12), at=(0, 0, .93), lens=88, f=8, focus=None, sx=0, sy=.0)
+def cam_front(fmt):
+    """The fixed camera of the working states: high enough to look into the open drawer, held level and shifted so every upright stays upright."""
+    d = fmt == 'desktop'; z = 2.5; return dict(loc=(0, -7.9, z), at=(0, 0, z), lens=66 if d else 88, f=8, focus=(0, -.37, z), sx=0, sy=(.896 - z) / 4.113 if d else (.939 - z) / 3.085)
 def set_cam(c):
     o = bpy.context.scene.camera; d = o.data; o.location = c['loc']; q = (Vector(c['at']) - Vector(c['loc'])).to_track_quat('-Z', 'Y')
     if o.rotation_quaternion.dot(q) < 0: q.negate()
@@ -82,7 +84,7 @@ def levels(s):
     for n, z in (('edgeL', 1.25), ('edgeR', 1.25), ('cardT', 1.95)): light.LIGHTS[n][0].location.z = z + 2.9 * (1 - s['slide'])
     L = light.LIGHTS; E = lambda n, k: (setattr(L[n][0].data, 'energy', L[n][1] * k), setattr(L[n][0], 'hide_render', k < 1e-4))
     for n in ('in-1', 'in1', 'intop', 'spill'): E(n, s['inside'])
-    E('infz', s['fz']); E('inniche', s['niche']); E('dispglow', s['disp']); E('key', s['key']); E('cardT', s['cardT']); E('cardF', s['cardF']); E('edgeL', s['edge']); E('edgeR', s['edge']); E('rim', s['rim']); E('rim2', s['rim']); E('top', s['key']); E('wallglow', s['wall'])
+    E('infz', s['fz']); E('drawglow', s['fz']); E('inniche', s['niche']); E('dispglow', s['disp']); E('key', s['key']); E('cardT', s['cardT']); E('cardF', s['cardF']); E('edgeL', s['edge']); E('edgeR', s['edge']); E('rim', s['rim']); E('rim2', s['rim']); E('top', s['key']); E('wallglow', s['wall'])
     em = lambda n, k: setattr(M[n].node_tree.nodes['Emission'].inputs[1], 'default_value', k)
     [setattr(bpy.data.objects[n], 'hide_render', s['crack'] < .001) for n in ('crackv', 'crackh')]; em('led', 7 * max(s['inside'], s['fz'])); em('niche_led', 6 * s['niche']); em('ui', 3.2 * s['disp']); em('ui_dim', .35 * s['disp']); em('crack', 9 * s['crack'])
     nt = M['stream'].node_tree.nodes; nt['VIS'].outputs[0].default_value = .8; nt['STR'].outputs[0].default_value = 2.4 * s['stream']; nt['PHASE'].outputs[0].default_value = s['phase']
@@ -155,8 +157,8 @@ def doors(i):
     t = i / 39; dim = smooth(t, .05, .6); return dict(WORK, dL=heavy(t / .95), dR=heavy((t - .05) / .95), inside=1.15 * smooth(t, .01, .16), mist=1 + 94 * smooth(t, .02, 1.15), dens=10 * smooth(t, .04, .2), key=1 - .5 * dim, cardF=1 - .5 * dim)
 def drawer(i): t = i / 31; return dict(WORK, dU=heavy(t), fz=1.5 * smooth(t, .02, .2), key=1 - .3 * smooth(t, .1, .7), cardF=1 - .4 * smooth(t, .1, .7))
 def icefall(i): return dict(WORK, ice=i)
-def xin(i): k = smooth(i / 15); return dict(WORK, xray=.94 * k, fan=(i - 16) * 15 * PI / 180, stream=k, phase=(i - 16) / 48 * 2, inside=.5 * k, key=1 - .5 * k, cardF=1 - .8 * k)
-def xloop(i): return dict(WORK, xray=.94, fan=i * 15 * PI / 180, stream=1., phase=i / 48 * 2, inside=.5, key=.5, cardF=.2)
+def xin(i): k = smooth(i / 15); return dict(WORK, xray=.94 * k, fan=(i - 16) * 15 * PI / 180, stream=k, phase=(i - 16) / 48 * 2, inside=.5 * k, fz=.8 * k, key=1 - .5 * k, cardF=1 - .8 * k)
+def xloop(i): return dict(WORK, xray=.94, fan=i * 15 * PI / 180, stream=1., phase=i / 48 * 2, inside=.5, fz=.8, key=.5, cardF=.2)
 def turn(i): return dict(BASE, yaw=FINAL + i * 5., cam=dict(loc=(0, -6.9, 1.22), at=(0, 0, .92), lens=92, f=8, sx=0, sy=0))
 # name: (state, frames, resolution or None, region x0 x1 y0 y1 in the frame (0..1, y up) per format)
 CLIPS = {'film': (film, {'desktop': 280, 'mobile': 180}, None, None),

@@ -19,7 +19,8 @@ def tree(k):
     return BVHTree.FromPolygons(V, F, epsilon=0.), W
 def hits(a, b, T): r = T[a][0].overlap(T[b][0]); return len(r), sorted({(T[a][1][i], T[b][1][j]) for i, j in r})[:4]
 mov = ['doorL', 'doorR', 'drawerU', 'drawerD']; keys = [k for k in parts if k not in ('machine', 'dyn')]; bad = {}
-for name, s in [('closed', {}), ('d20', dict(dL=.05, dR=.03)), ('d50', dict(dL=.25, dR=.2)), ('d80', dict(dL=.6, dR=.5)), ('open', dict(dL=1, dR=1)), ('u50', dict(dU=.5)), ('u100', dict(dU=1)), ('ex20', dict(ex=.35)), ('ex50', dict(ex=.55)), ('ex80', dict(ex=.8)), ('ex100', dict(ex=1))]:
+SEL = lib.args(); print('POSES', SEL or 'all')
+for name, s in [x for x in [('closed', {}), ('d20', dict(dL=.05, dR=.03)), ('d50', dict(dL=.25, dR=.2)), ('d80', dict(dL=.6, dR=.5)), ('open', dict(dL=1, dR=1)), ('u50', dict(dU=.5)), ('u100', dict(dU=1)), ('ex20', dict(ex=.35)), ('ex50', dict(ex=.55)), ('ex80', dict(ex=.8)), ('ex100', dict(ex=1))] if not SEL or x[0] in SEL]:
     animate.apply(dict(animate.BASE, cam=animate.cam_front('desktop'), **s)); bpy.context.view_layer.update(); T = {k: tree(k) for k in keys}
     for i, a in enumerate(keys):
         for b in keys[i + 1:]:
