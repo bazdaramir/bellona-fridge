@@ -13,14 +13,14 @@ def area(name, loc, target, size, col, e, parent=None, soft=None, spread=PI, spe
         p = t.nodes.new('ShaderNodeMath'); p.operation = 'MULTIPLY'; t.links.new(fs[0], p.inputs[0]); t.links.new(fs[1], p.inputs[1]); t.links.new(p.outputs[0], em.inputs[1])
     LIGHTS[name] = (o, e); return o
 
-WARM, RIM, COOL = (1., .915, .80), (1., .43, .13), (.84, .93, 1.)
+WARM, RIM, COOL = (1., .925, .845), (1., .43, .13), (.84, .93, 1.)
 def build():
     sc = bpy.context.scene; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.016, .012, .010, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .25
     mesh('floor', [(-9, -9, 0), (9, -9, 0), (9, 3.4, 0), (-9, 3.4, 0)], [(0, 1, 2, 3)], M['floor'], wn=False); mesh('wall', [(-9, 3.2, 0), (9, 3.2, 0), (9, 3.2, 6), (-9, 3.2, 6)], [(0, 1, 2, 3)], M['wall'], wn=False)
     # outside: two tall strips for the edges, one feathered key, one warm rim, a whisper on the wall
     area('edgeL', (-1.75, -1.15, 1.25), (-.35, -.2, 1.0), (.16, 2.5), WARM, 70, soft=(.35, .25))
     area('edgeR', (1.95, -.75, 1.25), (.35, -.2, 1.0), (.12, 2.5), WARM, 55, soft=(.35, .25))
-    area('key', (-1.75, -1.75, 2.05), (-.25, -.3, 1.25), (.50, 1.5), WARM, 92, soft=(.5, .5), spread=math.radians(115))
+    area('key', (-1.75, -1.75, 2.05), (-.25, -.3, 1.25), (.50, 1.5), WARM, 150, soft=(.5, .5), spread=math.radians(115))
     # cards that exist only to be seen in the lacquer: one for the three-quarter pose, one high behind the front camera
     area('cardT', (2.90, -2.42, 1.95), (.1, -.25, 1.25), (.80, 2.6), WARM, 66, soft=(.5, .45)); area('cardF', (.80, -8.8, 2.25), (.1, -.3, 1.2), (1.35, 2.5), WARM, 95, soft=(.5, .5))
     for n in ('cardT', 'cardF', 'edgeL', 'edgeR'): LIGHTS[n][0].visible_diffuse = False

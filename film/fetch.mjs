@@ -1,7 +1,7 @@
 // Downloads the CC0 food scans from Poly Haven (2k .blend with textures) and records their authors.
 // node film/fetch.mjs
 import fs from 'node:fs'; import path from 'node:path';
-const IDS = process.argv.slice(2).length ? process.argv.slice(2) : ['food_pomegranate_01','lemon','food_lime_01','food_apple_01','pot_enamel_01','yellow_onion','food_pears_asian_01','food_kiwi_01'];
+const IDS = process.argv.slice(2).length ? process.argv.slice(2) : ['food_pomegranate_01','lemon','food_lime_01','food_apple_01','pot_enamel_01','yellow_onion'];
 const H = { 'User-Agent': 'asset-fetch' }, root = 'assets/models', meta = {};
 const get = async (u, f) => { if (fs.existsSync(f)) return; fs.mkdirSync(path.dirname(f), { recursive: true }); const r = await fetch(u, { headers: H }); if (!r.ok) throw new Error(r.status + ' ' + u); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); };
 await Promise.all(IDS.map(async id => {

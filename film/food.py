@@ -42,7 +42,7 @@ def scan(kind, at, g, rot=(0, 0, 0), s=1., part=None):
             if i.is_linked: h = t.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; h.inputs['Value'].default_value = val; src_ = i.links[0].from_socket; t.links.new(src_, h.inputs['Color']); t.links.new(h.outputs[0], i)
             p.inputs['Coat Weight'].default_value = .25 if kind != 'pot_enamel_01' else 0.; p.inputs['Coat Roughness'].default_value = .18
     src = SCAN[kind]; o0 = src[part] if part else next(iter(src.values())); o = bpy.data.objects.new(o0.name, o0.data); R = Matrix.Rotation(rot[2], 3, 'Z') @ Matrix.Rotation(rot[1], 3, 'Y') @ Matrix.Rotation(rot[0], 3, 'X')
-    lo = min((R @ v.co).z for v in o0.data.vertices) * s; bpy.context.scene.collection.objects.link(o); o.parent = GROUPS[g]; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = R.to_quaternion(); o.scale = (s, s, s); o.location = Vector(at) - Vector((0, 0, lo)) - Vector(GROUPS[g]['pivot'])
+    lo = min((R @ v.co).z for v in o0.data.vertices) * s; bpy.context.scene.collection.objects.link(o); o.parent = GROUPS[g]; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = R.to_quaternion(); o.scale = (s, s, s); o.location = Vector(at) - Vector((0, 0, lo + .0016 * (g != "xL"))) - Vector(GROUPS[g]['pivot'])
     return o
 
 def world_mesh(o):

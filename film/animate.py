@@ -15,7 +15,7 @@ def heavy(t):
     """A heavy door: the seal lets go, it gathers speed, coasts, and settles without a bounce."""
     t = clamp(t); a = t ** 2.2 / (t ** 2.2 + .55 * (1 - t) ** 1.9 + 1e-9); return a
 def exvec(k, fmt):
-    v = Vector(EX[k]); return Vector((v.x * 1.1, v.y * .80, v.y * .46)) if fmt == 'mobile' else v
+    v = Vector(EX[k]); return Vector((v.x * 1.0, v.y * .74, v.y * .56)) if fmt == 'mobile' else v
 def exk(k, e):
     """Stagger: outer layers leave first, and come home last."""
     i = ORDER.index(k) / (len(ORDER) - 1) * .32; t = clamp((e - i) / .68); return t * t * t * (t * (6 * t - 15) + 10)
@@ -127,9 +127,9 @@ def film_keys(fmt):
          (.13, (0, -6.9, 1.22), (0, 0, .86 if d else .93), None, 58 if d else 82, 8, .175 if d else 0, 0 if d else .125),
          (.29, (0, -6.8, 1.26), (0, 0, .86 if d else .93), None, 58 if d else 82, 8, .175 if d else 0, 0 if d else .125),
          (.43, (.04, -6.5, 1.36), (0, -.10, .86 if d else .93), None, 57 if d else 77, 8, .165 if d else 0, 0 if d else .125),
-         (.505, tuple(A + w(-.03, -.60, .080)), tuple(A), tuple(A + w(0, -.042, 0)), 66 if d else 80, 13, 0, .02 if d else .06),
-         (.565, tuple(B + w(.055, -.50, .045)), tuple(B), tuple(B + w(.02, -.042, 0)), 66 if d else 80, 13, 0, .02 if d else .06)]
-    K += [(.685, (-.15, -9.3, 2.30), (.06, 0, .90), None, 61, 8, 0, 0), (.79, (.35, -9.1, 2.45), (.06, 0, .90), None, 62, 8, 0, 0), (.91, (0, -6.8, 1.26), (0, 0, .86), None, 58, 8, .175, 0), (1., (0, -6.1, 1.18), (0, 0, .90), None, 58, 8, .175, 0)] if d else [(.685, (-.1, -9.6, 3.4), (.05, 0, .92), None, 76, 8, 0, .0), (.79, (.3, -9.4, 3.5), (.05, 0, .92), None, 77, 8, 0, .0), (.91, (0, -6.8, 1.26), (0, 0, .93), None, 82, 8, 0, .125), (1., (0, -6.1, 1.18), (0, 0, .95), None, 80, 8, 0, .11)]
+         (.505, tuple(A + w(-.03, -.60, .080)), tuple(A), tuple(A + w(0, -.042, 0)), 66 if d else 58, 13, 0, .02 if d else .06),
+         (.565, tuple(B + w(.055, -.50, .045)), tuple(B), tuple(B + w(.02, -.042, 0)), 66 if d else 58, 13, 0, .02 if d else .06)]
+    K += [(.685, (-.15, -9.3, 2.30), (.06, 0, .90), None, 61, 8, 0, 0), (.79, (.35, -9.1, 2.45), (.06, 0, .90), None, 62, 8, 0, 0), (.91, (0, -6.8, 1.26), (0, 0, .86), None, 58, 8, .175, 0), (1., (0, -6.1, 1.18), (0, 0, .90), None, 58, 8, .175, 0)] if d else [(.685, (-.1, -10.2, 3.5), (.0, 0, 1.0), None, 64, 8, 0, .05), (.79, (.3, -10.0, 3.6), (.0, 0, 1.0), None, 65, 8, 0, .05), (.91, (0, -6.8, 1.26), (0, 0, .93), None, 82, 8, 0, .125), (1., (0, -6.1, 1.18), (0, 0, .95), None, 80, 8, 0, .11)]
     o = []
     for t, l, a, f, L, fs, sx, sy in K: l, a = Vector(l), Vector(a); f = Vector(f) if f else l + (a - l).normalized() * ((a - l).length - .35); o.append((t, [*l, *a, *f, L, fs, sx, sy]))
     return o
@@ -138,12 +138,12 @@ def film(t, fmt, KEY={}):
     c = pchip(KEY[fmt], t); S = smooth; s = dict(BASE, fmt=fmt)
     s['cam'] = dict(loc=c[0:3], at=c[3:6], focus=c[6:9], lens=c[9], f=c[10], sx=c[11], sy=c[12])
     turn = clamp((t - .125) / .160); turn = 1 - (1 - turn) ** 2.6 * (1 + 1.6 * turn)          # leaves gently, brakes long
-    XY = 58. if fmt == 'desktop' else 40.
+    XY = 58. if fmt == 'desktop' else 33.
     s['yaw'] = FINAL - 360 + 160 * S(t, .050, .130) + 200 * turn + (XY - FINAL) * (S(t, .585, .70) - S(t, .795, .90))
     s['slide'] = S(t, .080, .205); s['edge'] = 1.5 * S(t, .075, .115) - .5 * S(t, .22, .29); s['rim'] = S(t, .135, .225); s['wall'] = S(t, .17, .28); s['key'] = S(t, .19, .285); s['cardT'] = S(t, .085, .19); s['niche'] = S(t, .20, .27)
     go = heavy((t - .285) / .130); back = .20 * (S(t, .815, .855) - heavy((t - .882) / .036)) if t > .8 else 0
     s['dL'] = heavy((t - .285) / .130) * (1 - S(t, .625, .70)) + max(0, back); s['dR'] = heavy((t - .297) / .130) * (1 - S(t, .625, .70)) + max(0, back)
-    s['inside'] = 1.15 * S(t, .287, .325) * (1 - S(t, .905, .920)); s['fz'] = S(t, .61, .65) * (1 - S(t, .875, .895)); dim = S(t, .29, .40) * (1 - S(t, .58, .68)) + .25 * S(t, .58, .68) * (1 - S(t, .80, .90)); s['key'] *= 1 - .65 * dim; s['cardT'] *= 1 - .5 * dim; s['rim'] *= 1 - .2 * dim
+    s['inside'] = 1.15 * S(t, .287, .325) * (1 - S(t, .905, .920)); s['fz'] = S(t, .61, .65) * (1 - S(t, .875, .895)); dim = S(t, .29, .40) * (1 - S(t, .58, .68)) + .25 * S(t, .58, .68) * (1 - S(t, .80, .90)); s['key'] *= 1 - .45 * dim; s['cardT'] *= 1 - .5 * dim; s['rim'] *= 1 - .2 * dim
     s['mist'] = 1 + 99 * clamp((t - .292) / .168) + 28 * clamp((t - .46) / .14); s['dens'] = 7 * S(t, .29, .33) * (1 - S(t, .55, .61))
     s['ex'] = clamp((t - .605) / .110) - clamp((t - .795) / .105); s['fan'] = 32 * (t * 279) * PI / 180 if t > .55 else 0; s['stream'] = S(t, .690, .72) * (1 - S(t, .785, .805)); s['phase'] = t * 22
     out = S(t, .925, .965); s['key'] *= 1 - out; s['cardT'] *= 1 - out; s['edge'] *= 1 - .985 * out; s['rim'] *= 1 - .96 * out; s['wall'] *= 1 - .93 * out; s['niche'] *= 1 - out; s['disp'] = 1 - S(t, .94, .97); s['crack'] = S(t, .925, .955)
@@ -189,7 +189,7 @@ def run(clip, fmt, pv, setup, shoot, only=None):
         p = os.path.join(d, '%04d.png' % i)
         if os.path.exists(p) and not only: continue
         sc.frame_set(i); levels(state(clip, i, fmt, n)); shoot(p)
-SPP = 48
+SPP = int(os.environ.get('SPP', 36))
 # ---------- stills for the page: name -> state ----------
 def still(n, fmt):
     d = fmt == 'desktop'; s = dict(BASE, fmt=fmt, yaw=FINAL); w = lambda *p: world(p, s['yaw']); cam = lambda p, o, L, f=8, sx=0, sy=0, foc=None: dict(loc=tuple(Vector(p) + Vector(o)), at=tuple(p), lens=L, f=f, focus=tuple(foc or p), sx=sx, sy=sy)

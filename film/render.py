@@ -15,6 +15,8 @@ def setup(sc, samples=64, noise_=.03, w=1920, h=1080, blur=True):
     sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'GPU' if any(d.type != 'CPU' for d in p.devices) else 'CPU'
     c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = noise_; c.adaptive_min_samples = 16; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'; c.denoising_use_gpu = True
     c.max_bounces = 10; c.diffuse_bounces = 3; c.glossy_bounces = 4; c.transmission_bounces = 9; c.transparent_max_bounces = 24; c.volume_bounces = 1; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4.; c.blur_glossy = .6; c.use_light_tree = True; c.seed = 7; c.volume_step_rate = 2.; c.volume_max_steps = 96
+    for o in bpy.data.objects:                       # everything here moves rigidly: no per-vertex motion data needed
+        if o.type == 'MESH': o.cycles.use_deform_motion = False
     r = sc.render; r.use_persistent_data = True; r.resolution_x, r.resolution_y = w, h; r.resolution_percentage = 100; r.use_motion_blur = blur; r.motion_blur_shutter = .35; r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '8'; r.image_settings.compression = 30
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = 0
 def build():
