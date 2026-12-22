@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+__pycache__/
+*.blend1
+*.log
+.claude/
+.vite/
+# local tools, downloaded sources, raw renders, art-direction rounds
+/tools/
+/assets/models/
+/assets/mist/
+/renders/
+/film/rounds/
+/film/build/
