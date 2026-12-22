@@ -1,8 +1,8 @@
 import { $, C, clamp, reduced } from './util';
 import type Lenis from 'lenis';
 
-/** Pace of the film when it plays itself: [seconds, position]. Quick through the dark, slow over the food and the open layers. */
-const PACE: [number, number][] = [[0, 0], [2, .085], [7.2, .28], [11.8, .46], [15.4, .58], [22, .80], [25.2, .92], [27, 1]];
+/** Pace of the film when it plays itself: [seconds, position]. Quick through the dark, an even turn, no waiting in the middle; only the open layers rest a moment so their names can be read. */
+const PACE: [number, number][] = [[0, 0], [1.3, .085], [6, .28], [9.1, .46], [11.4, .58], [13.4, .695], [15.4, .785], [17.6, .91], [19, 1]];
 const END = PACE[PACE.length - 1][0];
 // monotone cubic through the points, so the speed itself never jumps
 const slope = PACE.map((_, i) => { if (i === 0) return .02; if (i === PACE.length - 1) return 0; const s = (k: number) => (PACE[k + 1][1] - PACE[k][1]) / (PACE[k + 1][0] - PACE[k][0]), a = s(i - 1), b = s(i); return (2 * a * b) / (a + b); });

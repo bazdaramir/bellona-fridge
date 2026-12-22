@@ -32,10 +32,15 @@ export function film(click: () => void) {
     for (const p of P) p.e.style.transform = `translate(${p.tx}px,${p.ty}px)`;
   }
   const start = () => { fr?.destroy(); f = fmt(); fr = new Frames('film-' + f, f === 'mobile' ? 12 : 14); fr.onframe = () => { dirty = true; }; fr.load(); dirty = true; };
-  const draw = (dir: number) => { const { w, h, d } = size(cv), i = pos * (fr!.n - 1), b = fr!.at(i, dir); if (!b) return; const q = cover(b.width, b.height, w, h); cx.imageSmoothingQuality = 'high'; cx.drawImage(b, q.x * d, q.y * d, q.w * d, q.h * d); cv.classList.add('on'); dirty = !fr!.exact(i) && !!fr; seen++; };
+  // While the film moves, two neighbours are mixed, so it glides on any screen rate; at rest one clean picture stays.
+  const draw = (dir: number, live: number) => {
+    const { w, h, d } = size(cv), i = pos * (fr!.n - 1), p = live > 0 ? fr!.pair(i, dir) : undefined, b = p ? p.a : fr!.at(i, dir); if (!b) return; const q = cover(b.width, b.height, w, h), put = (m: ImageBitmap) => cx.drawImage(m, q.x * d, q.y * d, q.w * d, q.h * d); cx.imageSmoothingQuality = 'high';
+    if (p) { const k = p.k + (Math.round(p.k) - p.k) * (1 - live); if (k < .97) put(p.a); if (k > .03) { cx.globalAlpha = k >= .97 ? 1 : k; put(p.b); cx.globalAlpha = 1; } dirty = live < 1; } else { put(b); dirty = !fr!.exact(i) && !!fr; }
+    cv.classList.add('on'); seen++;
+  };
   start(); ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onUpdate: (s) => { goal = s.progress; } });
   visible(sec, (v) => { on = v; if (!v) fr?.rest(); dirty = true; }); let to = 0; addEventListener('resize', () => { clearTimeout(to); to = window.setTimeout(() => { if (fmt() !== f) start(); dirty = true; }, 120); });
-  let t0 = performance.now(); const tick = (t: number) => { requestAnimationFrame(tick); const dt = Math.min(.1, (t - t0) / 1000); t0 = t; if (!on || !fr) return; const dl = goal - pos, was = Math.round(pos * (fr.n - 1)); pos = Math.abs(dl) < 1e-5 ? goal : pos + dl * (1 - Math.exp(-dt / .17)); if (Math.round(pos * (fr.n - 1)) !== was || dirty) draw(dl); if (dl !== 0 || dirty) { words(pos); labels(pos); } if (!clicked && pos > .012) { clicked = true; click(); } };
+  let t0 = performance.now(); const tick = (t: number) => { requestAnimationFrame(tick); const dt = Math.min(.1, (t - t0) / 1000); t0 = t; if (!on || !fr) return; const dl = goal - pos, was = pos * (fr.n - 1); pos = Math.abs(dl) < 1e-5 ? goal : pos + dl * (1 - Math.exp(-dt / .17)); const v = Math.abs(pos * (fr.n - 1) - was) / Math.max(dt, .004), live = clamp((v - .4) / 2.5); if (v > .02 || dirty) draw(dl, live); if (dl !== 0 || dirty) { words(pos); labels(pos); } if (!clicked && pos > .012) { clicked = true; click(); } };
   words(0); labels(0); requestAnimationFrame(tick);
   return { get pos() { return pos; }, near: (p: number) => !!fr?.has(p * (fr.n - 1)), stats: () => ({ ...fr!.stats(), seen }) };
 }

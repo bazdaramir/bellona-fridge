@@ -17,6 +17,8 @@ for (const d of fs.existsSync(src) ? fs.readdirSync(src) : []) {
   const [clip, f] = d.split('_'); if (only.length && !only.includes(clip)) continue; const files = fs.readdirSync(`${src}/${d}`).filter((x) => /^\d+\.png$/.test(x)).sort(); if (!files.length) continue;
   const name = clip === 'turn' ? 'turn' : `${clip}-${f}`, [W, H] = clip === 'turn' ? [1120, 1400] : FM[f], r = REGION[clip]?.[f], w = r ? Math.round((r[1] - r[0]) * W) : W, h = r ? Math.round((r[3] - r[2]) * H) : H;
   man[name] = { n: files.length, w, h, ...(r ? { region: [r[0], +(1 - r[3]).toFixed(4), r[1], +(1 - r[2]).toFixed(4)] } : {}) };
+  const E = `${R}/extra/${d}`, ex = fs.existsSync(E) ? fs.readdirSync(E).filter((x) => /^\d+_\d\d\.png$/.test(x)).sort() : [];   // true frames between the numbered ones
+  if (ex.length) man[name].x = ex.map((x) => +x.slice(0, 4) * 100 + +x.slice(5, 7)); for (const x of ex) jobs.push(() => enc(`${E}/${x}`, `${out}/${name}/${x.slice(1, 7)}`, (Q[clip] || Q.def)[f], w, h));
   files.forEach((x, i) => jobs.push(() => enc(`${src}/${d}/${x}`, `${out}/${name}/${String(i).padStart(3, '0')}`, (Q[clip] || Q.def)[f] || Q.def.desktop, w, h)));
 }
 const S = fs.existsSync(`${R}/stills`) && !pv ? `${R}/stills` : `${R}/stills_pv`;

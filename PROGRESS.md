@@ -19,3 +19,8 @@
 - [x] film_desktop 280/280 final (211 min). Checked: complete, right size, light jumps are only the light sweep and the fast camera moves.
 - [ ] then the cabin project's desktop film uses the GPU. film/render_rest.sh waits for ../cabin/renders/desktop.done, then renders film mobile (95/180 done), doors, drawer, ice, xin, xloop, turn.
 - [ ] after each finished clip: copy renders/final/<clip> over renders/preview/<clip>, `cd web && node tools/frames.mjs preview <clip>`, build, tests, push. At the end: README numbers, docs and og pictures.
+
+## Smoother film (user, 2026-12-23 00:05)
+- Optical-flow in-between frames were tried (renders/flow.py) and rejected: torn edges and stains. Only true frames are used.
+- web: player.ts handles uneven frame spacing (frames.json `x`, files 028_25.avif), film.ts mixes two neighbours while moving, play.ts runs 19 s instead of 27 s.
+- [ ] film/render_smooth.sh desktop: 194 extra frames (turn x4, layers x2, about 65 min) into renders/extra/film_desktop. Then `node tools/frames.mjs preview film`, build, tests, push. Same for mobile later.

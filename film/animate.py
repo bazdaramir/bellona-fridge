@@ -191,6 +191,17 @@ def run(clip, fmt, pv, setup, shoot, only=None):
         p = os.path.join(d, '%04d.png' % i)
         if os.path.exists(p) and not only: continue
         sc.frame_set(i); levels(state(clip, i, fmt, n)); shoot(p)
+def sub(clip, fmt, spec, setup, shoot):
+    """Extra true frames between the numbered ones, for a smoother film. spec '28-72:4,176-196:2' = between 28 and 72 every quarter frame ... -> renders/extra/<clip>_<fmt>/0028_25.png"""
+    sc = bpy.context.scene; n = bake(clip, fmt); setup(sc, SPP, .03, *FMT[fmt]); sc.render.use_border = sc.render.use_crop_to_border = False
+    d = os.path.join(ROOT, 'renders', 'extra', clip + '_' + fmt); os.makedirs(d, exist_ok=True)
+    for part in spec.split(','):
+        r, k = part.split(':'); a, b = map(int, r.split('-')); k = int(k)
+        for j in sorted(range((b - a) * k), key=lambda j: j % k != k // 2):          # the middle ones first: useful even when stopped halfway
+            if j % k == 0: continue
+            i, q = a + j // k, (j % k) / k; p = os.path.join(d, '%04d_%02d.png' % (i, round(q * 100)))
+            if os.path.exists(p): continue
+            sc.frame_set(i, subframe=q); levels(state(clip, i + q, fmt, n)); shoot(p)
 SPP = int(os.environ.get('SPP', 36))
 # ---------- stills for the page: name -> state ----------
 def still(n, fmt):
