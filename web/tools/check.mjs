@@ -1,6 +1,6 @@
 // Behaviour tests against a running build: npm run check [name ...]   URL=https://… to test the live site
 import { chromium } from 'playwright-core';
-const U = process.env.URL || 'http://localhost:4180/', b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--ignore-gpu-blocklist'] }); let fail = 0;
+const U = process.env.URL || 'http://localhost:4180/', b = await chromium.launch({ channel: 'chrome', args: process.env.NOGPU ? ['--disable-gpu'] : ['--enable-gpu', '--ignore-gpu-blocklist'] }); let fail = 0;
 const ok = (n, v, x = '') => { console.log(v ? 'PASS' : 'FAIL', n, x); if (!v) fail++; }, wait = (p, ms) => p.waitForTimeout(ms);
 const desk = { viewport: { width: 1440, height: 900 } }, phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
 const open = async (o = desk, q = '') => { const c = await b.newContext(o), p = await c.newPage(); p.errs = []; p.bad = []; p.sent = []; p.bytes = 0; p.on('console', (m) => m.type() === 'error' && p.errs.push(m.text().slice(0, 200))); p.on('pageerror', (e) => p.errs.push(e.message)); p.on('response', (r) => r.status() >= 400 && p.bad.push(r.status() + ' ' + r.url())); p.on('request', (r) => r.method() !== 'GET' && p.sent.push(r.url())); await p.goto(U + q, { waitUntil: 'load' }); await p.waitForFunction(() => window.__b); return p; };
