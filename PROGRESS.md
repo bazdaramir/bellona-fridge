@@ -14,3 +14,8 @@
 ## State
 - [x] 1.1 setup  [x] 1.2-1.5 model, materials, light  [x] mist and ice solved  [x] film animation  [x] five rounds (film/rounds)  [ ] final render: running since 2026-12-22 17:32, log in renders/final.log, scene frozen as film/build/bellona-final.blend
 - [x] website code  [ ] final frames in the website  [ ] tests  [ ] publish to bazdaramir/bellona-fridge
+
+## Render order (user, 2026-12-22 23:32)
+- [x] film_desktop 280/280 final (211 min). Checked: complete, right size, light jumps are only the light sweep and the fast camera moves.
+- [ ] then the cabin project's desktop film uses the GPU. film/render_rest.sh waits for ../cabin/renders/desktop.done, then renders film mobile (95/180 done), doors, drawer, ice, xin, xloop, turn.
+- [ ] after each finished clip: copy renders/final/<clip> over renders/preview/<clip>, `cd web && node tools/frames.mjs preview <clip>`, build, tests, push. At the end: README numbers, docs and og pictures.
