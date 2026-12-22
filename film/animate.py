@@ -183,7 +183,7 @@ def bake(clip, fmt):
             for k in f.keyframe_points: k.interpolation = 'LINEAR'
     return n
 def run(clip, fmt, pv, setup, shoot, only=None):
-    import time; sc = bpy.context.scene; res = CLIPS[clip][2] or FMT[fmt]; n = bake(clip, fmt); k = 4 if pv else 1; setup(sc, 10 if pv else SPP, .1 if pv else .03, res[0] // k, res[1] // k); r = sc.render; g = CLIPS[clip][3]
+    import time; sc = bpy.context.scene; res = CLIPS[clip][2] or FMT[fmt]; n = bake(clip, fmt); k = int(os.environ.get('PVK', 4)) if pv else 1; setup(sc, 12 if pv else SPP, .1 if pv else .03, res[0] // k, res[1] // k); r = sc.render; g = CLIPS[clip][3]
     r.use_border = r.use_crop_to_border = bool(g)
     if g: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = g[fmt]
     d = os.path.join(ROOT, 'renders', 'preview' if pv else 'final', clip + '_' + fmt); os.makedirs(d, exist_ok=True)
