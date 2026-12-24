@@ -200,7 +200,10 @@ def sub(clip, fmt, spec, setup, shoot):
         for j in sorted(range((b - a) * k), key=lambda j: j % k != k // 2):          # the middle ones first: useful even when stopped halfway
             if j % k == 0: continue
             i, q = a + j // k, (j % k) / k; p = os.path.join(d, '%04d_%02d.png' % (i, round(q * 100)))
-            if os.path.exists(p): continue
+            if os.environ.get('CLAIM'):                    # several Blenders share one list: whoever makes the empty file first renders it
+                try: os.close(os.open(p, os.O_CREAT | os.O_EXCL))
+                except FileExistsError: continue
+            elif os.path.exists(p): continue
             sc.frame_set(i, subframe=q); levels(state(clip, i + q, fmt, n)); shoot(p)
 SPP = int(os.environ.get('SPP', 36))
 # ---------- stills for the page: name -> state ----------
