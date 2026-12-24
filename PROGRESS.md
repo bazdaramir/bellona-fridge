@@ -24,3 +24,5 @@
 - Optical-flow in-between frames were tried (renders/flow.py) and rejected: torn edges and stains. Only true frames are used.
 - web: player.ts handles uneven frame spacing (frames.json `x`, files 028_25.avif), film.ts mixes two neighbours while moving, play.ts runs 19 s instead of 27 s.
 - [ ] film/render_smooth.sh desktop: 194 extra frames (turn x4, layers x2, about 65 min) into renders/extra/film_desktop. Then `node tools/frames.mjs preview film`, build, tests, push. Same for mobile later.
+- [x] 145 of the 194 extra frames (whole turn x4) are in the site: 425 frames, 13.6 MB avif.
+- [ ] 2026-12-24: the remaining 506 extra frames (doors, zooms, layers x4, the slow parts x2) render on a Colab T4 with the same scene and scripts; they come back as hero_NN.zip and go into renders/extra/film_desktop, then encode, build, tests, push.
