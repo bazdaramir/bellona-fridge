@@ -5,7 +5,7 @@ import track from './track.json';
 type TF = { d: number[]; f: number; l?: Record<string, number[]> };
 const T = track as unknown as { film: Record<Fmt, { frames: TF[] }> };
 
-export function film(click: () => void) {
+export function film(click: () => void, onpos: (t: number) => void) {
   const sec = $('#film'), cv = $<HTMLCanvasElement>('#film-canvas'), cx = cv.getContext('2d', { alpha: false })!, beats = $$('.beat'), svg = $('#lines') as unknown as SVGSVGElement, labs = $$('#labels li'), shade = $('.shade');
   let f: Fmt = fmt(), fr: Frames | undefined, goal = 0, pos = 0, on = true, dirty = true, clicked = false, seen = 0;
   const words = (t: number) => { for (const b of beats) { const a = +b.dataset.from!, z = +b.dataset.to!, e = .016; const o = Math.min(a <= 0 ? 1 : clamp((t - a) / e), z > 1 ? 1 : clamp((z - t) / e)); b.style.opacity = String(o); if (b.classList.contains('b-fresh')) shade.style.opacity = String(o); b.style.visibility = o > .01 ? 'visible' : 'hidden'; b.style.setProperty('--rise', `${(1 - o) * (t < (a + z) / 2 ? 26 : -26)}px`); } };
@@ -13,7 +13,7 @@ export function film(click: () => void) {
   if (reduced) { // six stills with fades
     const box = $('.stills'), at = [0, .24, .42, .54, .74, 1]; sec.classList.add('still');
     const fill = () => { const n = CLIPS['film-' + f].n; box.innerHTML = at.map((t) => { const p = `${base}frames/film-${f}/${String(Math.round(t * (n - 1))).padStart(3, '0')}`; return `<picture><source srcset="${p}.avif" type="image/avif"><img src="${p}.webp" alt=""></picture>`; }).join(''); }; fill();
-    const show = (t: number) => { const i = at.reduce((b, x, k) => (Math.abs(x - t) < Math.abs(at[b] - t) ? k : b), 0); $$('picture', box).forEach((p, k) => p.classList.toggle('on', k === i)); words(t); labels(t, i === 4 ? .74 : -1); };
+    const show = (t: number) => { const i = at.reduce((b, x, k) => (Math.abs(x - t) < Math.abs(at[b] - t) ? k : b), 0); $$('picture', box).forEach((p, k) => p.classList.toggle('on', k === i)); words(t); onpos(t); labels(t, i === 4 ? .74 : -1); };
     ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onUpdate: (s) => show(s.progress) }); show(0);
     addEventListener('resize', () => { if (fmt() !== f) { f = fmt(); fill(); } show(goal); }); return { get pos() { return goal; }, stats: () => null };
   }
@@ -40,7 +40,7 @@ export function film(click: () => void) {
   };
   start(); ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onUpdate: (s) => { goal = s.progress; } });
   visible(sec, (v) => { on = v; if (!v) fr?.rest(); dirty = true; }); let to = 0; addEventListener('resize', () => { clearTimeout(to); to = window.setTimeout(() => { if (fmt() !== f) start(); dirty = true; }, 120); });
-  let t0 = performance.now(); const tick = (t: number) => { requestAnimationFrame(tick); const dt = Math.min(.1, (t - t0) / 1000); t0 = t; if (!on || !fr) return; const dl = goal - pos, was = pos * (fr.n - 1); pos = Math.abs(dl) < 1e-5 ? goal : pos + dl * (1 - Math.exp(-dt / .17)); const v = Math.abs(pos * (fr.n - 1) - was) / Math.max(dt, .004), live = clamp((v - .4) / 2.5); if (v > .02 || dirty) draw(dl, live); if (dl !== 0 || dirty) { words(pos); labels(pos); } if (!clicked && pos > .012) { clicked = true; click(); } };
+  let t0 = performance.now(); const tick = (t: number) => { requestAnimationFrame(tick); const dt = Math.min(.1, (t - t0) / 1000); t0 = t; if (!on || !fr) return; const dl = goal - pos, was = pos * (fr.n - 1); pos = Math.abs(dl) < 1e-5 ? goal : pos + dl * (1 - Math.exp(-dt / .17)); const v = Math.abs(pos * (fr.n - 1) - was) / Math.max(dt, .004), live = clamp((v - .4) / 2.5); if (v > .02 || dirty) draw(dl, live); if (dl !== 0 || dirty) { words(pos); onpos(pos); labels(pos); } if (!clicked && pos > .012) { clicked = true; click(); } };
   words(0); labels(0); requestAnimationFrame(tick);
   return { get pos() { return pos; }, near: (p: number) => !!fr?.has(p * (fr.n - 1)), stats: () => ({ ...fr!.stats(), seen }) };
 }

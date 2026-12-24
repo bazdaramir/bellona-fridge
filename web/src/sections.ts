@@ -48,7 +48,7 @@ export function fit() {
 export function accordion() { $$<HTMLButtonElement>('.acc button').forEach((b) => b.addEventListener('click', () => { const o = b.getAttribute('aria-expanded') !== 'true', a = document.getElementById(b.getAttribute('aria-controls')!)!; b.setAttribute('aria-expanded', String(o)); a.classList.toggle('on', o); a.inert = !o; sfx.tick(); })); }
 
 export function order(lock: (v: boolean) => void) {
-  const O = C.order, dlg = $<HTMLDialogElement>('#flow'), st = $$('.st', dlg), next = $<HTMLButtonElement>('#flow-next'), back = $<HTMLButtonElement>('#flow-back'), q = $('#flow-q'), val = (k: string) => $<HTMLInputElement>('#o-' + k).value.trim(); let s = 0, edit = false;
+  const O = C.order, dlg = $<HTMLDialogElement>('#flow'), st = $$('.st', dlg), next = $<HTMLButtonElement>('#flow-next'), back = $<HTMLButtonElement>('#flow-back'), q = $('#flow-q'), val = (k: string) => $<HTMLInputElement>('#o-' + k).value.trim(); let s = 0, edit = false, from: HTMLElement | undefined;
   const color = () => C.finish.items.find(([k]) => k === $<HTMLInputElement>('#flow input[name=o-finish]:checked').value)![1];
   const go = (i: number, focus = true) => {
     s = i; st.forEach((e, k) => { e.hidden = k !== i; }); q.textContent = O.q[i]; $('#flow-step').textContent = `${O.of.replace('{a}', fa(i + 1)).replace('{b}', fa(5))}: ${O.steps[i]}`; $<HTMLProgressElement>('progress', dlg).value = i + 1; next.textContent = i === 3 ? O.submit : i === 4 ? O.again : O.next; back.hidden = i === 0 || i === 4;
@@ -58,7 +58,7 @@ export function order(lock: (v: boolean) => void) {
   const err = (k: 'city' | 'name' | 'mobile', bad: boolean) => { $('#e-' + k).textContent = bad ? O.err[k] : ''; $('#o-' + k).setAttribute('aria-invalid', String(bad)); return bad; };
   const valid = () => { if (s === 1 && err('city', val('city').length < 2)) return $('#o-city').focus(), false; if (s === 2) { const a = err('name', val('name').length < 2), b = err('mobile', !/^09\d{9}$/.test(en(val('mobile')).replace(/[\s-]/g, ''))); if (a || b) return $(a ? '#o-name' : '#o-mobile').focus(), false; } return true; };
   $('form', dlg).addEventListener('submit', (e) => { e.preventDefault(); if (s === 4) return dlg.close(); if (!valid()) return; sfx.click(); go(edit && s < 3 ? 3 : s + 1); edit = false; });
-  back.addEventListener('click', () => { edit = false; go(s - 1); }); $('#flow-close').addEventListener('click', () => dlg.close()); dlg.addEventListener('close', () => { lock(false); if (s === 4) { $<HTMLFormElement>('form', dlg).reset(); s = 0; } $('#order-open').focus({ preventScroll: true }); });
-  $('#order-open').addEventListener('click', () => { dlg.showModal(); lock(true); go(s === 4 ? 0 : s, false); q.focus(); });
+  back.addEventListener('click', () => { edit = false; go(s - 1); }); $('#flow-close').addEventListener('click', () => dlg.close()); dlg.addEventListener('close', () => { lock(false); if (s === 4) { $<HTMLFormElement>('form', dlg).reset(); s = 0; } from?.focus({ preventScroll: true }); });
+  $$('#order-open, [data-order]').forEach((b) => b.addEventListener('click', () => { from = b; dlg.showModal(); lock(true); go(s === 4 ? 0 : s, false); q.focus(); }));
   for (const k of ['city', 'name', 'mobile'] as const) $('#o-' + k).addEventListener('input', () => err(k, false)); go(0, false);
 }
