@@ -26,9 +26,15 @@
 - [ ] film/render_smooth.sh desktop: 194 extra frames (turn x4, layers x2, about 65 min) into renders/extra/film_desktop. Then `node tools/frames.mjs preview film`, build, tests, push. Same for mobile later.
 - [x] 145 of the 194 extra frames (whole turn x4) are in the site: 425 frames, 13.6 MB avif.
 - [x] 410 of the 506 frames below are in the site: 835 frames, 30.8 MB avif (37 KB each).
-- [ ] 2026-12-24: the remaining 506 extra frames (doors, zooms, layers x4, the slow parts x2) render on a Colab T4 with the same scene and scripts; they come back as hero_NN.zip and go into renders/extra/film_desktop, then encode, build, tests, push.
+- [x] 2026-12-24: the remaining 506 extra frames (doors, zooms, layers x4, the slow parts x2) render on a Colab T4 with the same scene and scripts; they come back as hero_NN.zip and go into renders/extra/film_desktop, then encode, build, tests, push.
 
 ## New first page (user, 2026-12-25)
 - BELLONA in English as own lettering (src/mark.ts), full width on the first screen; it travels up and becomes the logo (src/head.ts). Font Estedad with light headlines instead of Vazirmatn 900.
 - Menu with every section, chapter line under the film, small line drawings on the machine buttons, big dimensions above the table, "order in this colour". Ideas seen at Gaggenau, Fisher & Paykel and Sub-Zero; nothing copied.
-- The name on the fridge door in the pictures is still Persian: changing it means rendering every frame again.
+
+## New opening and English name on the door (user, 2026-12-25)
+- [x] All 651 in-between frames are here: 931 desktop frames.
+- [x] The user's picture is the start of the film: the closed door in the dark, light only in its seams (animate.py film(), t < .1). 84 frames rendered whole into renders/open/.
+- [x] BELLONA on the door: film/wordmark.py, fridge.wordmark(); scene film/build/bellona-en.blend (`render.py -- relabel`). Every other picture gets only the small piece of door around the name (film/badge.py -> renders/badge/), laid over by web/tools/badge.mjs while encoding.
+- The laptop's graphics driver hangs on some of these small pieces; film/render_opening.sh kills and retries, but the T4 on Colab did the rest in a few minutes (renders/colab/badge/badges.py).
+- On low screens film.ts shows the foot of the picture at the opening, so the lit seam stays above the lettering.
