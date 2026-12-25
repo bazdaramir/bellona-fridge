@@ -1,5 +1,5 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { $, $$, C, base, clamp, fmt, reduced, visible, type Fmt } from './util';
+import { $, $$, C, base, clamp, fmt, reduced, smooth, visible, type Fmt } from './util';
 import { Frames, cover, size, CLIPS } from './player';
 import track from './track.json';
 type TF = { d: number[]; f: number; l?: Record<string, number[]> };
@@ -34,7 +34,7 @@ export function film(click: () => void, onpos: (t: number) => void) {
   const start = () => { fr?.destroy(); f = fmt(); fr = new Frames('film-' + f, f === 'mobile' ? 12 : 14); fr.onframe = () => { dirty = true; }; fr.load(); dirty = true; };
   // While the film moves, two neighbours are mixed, so it glides on any screen rate; at rest one clean picture stays.
   const draw = (dir: number, live: number) => {
-    const { w, h, d } = size(cv), i = pos * (fr!.n - 1), p = live > 0 ? fr!.pair(i, dir) : undefined, b = p ? p.a : fr!.at(i, dir); if (!b) return; const q = cover(b.width, b.height, w, h), put = (m: ImageBitmap) => cx.drawImage(m, q.x * d, q.y * d, q.w * d, q.h * d); cx.imageSmoothingQuality = 'high';
+    const { w, h, d } = size(cv), i = pos * (fr!.n - 1), p = live > 0 ? fr!.pair(i, dir) : undefined, b = p ? p.a : fr!.at(i, dir); if (!b) return; const q = cover(b.width, b.height, w, h); q.y += (h - q.h) / 2 * (1 - smooth(pos, .02, .09)); /* on low screens the opening shows the foot of the picture: the lit seam stays above the lettering */ const put = (m: ImageBitmap) => cx.drawImage(m, q.x * d, q.y * d, q.w * d, q.h * d); cx.imageSmoothingQuality = 'high';
     if (p) { const k = p.k + (Math.round(p.k) - p.k) * (1 - live); if (k < .97) put(p.a); if (k > .03) { cx.globalAlpha = k >= .97 ? 1 : k; put(p.b); cx.globalAlpha = 1; } dirty = live < 1; } else { put(b); dirty = !fr!.exact(i) && !!fr; }
     cv.classList.add('on'); seen++;
   };
