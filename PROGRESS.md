@@ -39,3 +39,7 @@
 - The laptop's graphics driver hangs on some of these small pieces; film/render_opening.sh kills and retries, but the T4 on Colab did the rest in a few minutes (renders/colab/badge/badges.py).
 - [x] Phone clips have the new opening and name too.
 - On low screens film.ts shows the foot of the picture at the opening, so the lit seam stays above the lettering.
+
+## Denser turn on the first screen (user, 2026-12-25)
+- [x] 228 more true frames, 15-72 at every eighth (renders/colab/turn/turn.py on a Colab T4, 21 min, scene bellona-en.blend). Name pieces for them too (tb.py): without these the name flickers, because the pieces are sharper than the frames. All in renders/extra/film_desktop and renders/badge: 1159 desktop frames.
+- player.ts chooses neighbours by distance and skips evenly when there are more pictures than screen frames. Measured on a 120 Hz screen while it plays: 49 true pictures a second in the turn before, 91 after.
