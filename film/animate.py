@@ -149,7 +149,11 @@ def film(t, fmt, KEY={}):
     s['mist'] = 1 + 99 * clamp((t - .292) / .168) + 28 * clamp((t - .46) / .14); s['dens'] = 10 * S(t, .29, .33) * (1 - S(t, .55, .61))
     s['ex'] = clamp((t - .605) / .110) - clamp((t - .795) / .105); s['fan'] = 32 * (t * 279) * PI / 180 if t > .55 else 0; s['stream'] = S(t, .690, .72) * (1 - S(t, .785, .805)); s['phase'] = t * 22
     out = S(t, .925, .965); s['key'] *= 1 - out; s['cardT'] *= 1 - out; s['edge'] *= 1 - .985 * out; s['rim'] *= 1 - .96 * out; s['wall'] *= 1 - .93 * out; s['niche'] *= 1 - out; s['disp'] = 1 - S(t, .94, .97); s['crack'] = S(t, .925, .955)
+    if t < .1:                                            # opening: the closed door at night, light only in its seams; gone before the turn begins, the display wakes on the far side
+        q = 1 - S(t, .050, .098); s['crack'] = 1 - S(t, .050, .085); s['disp'] = S(t, .088, .098); s['rim'] += .05 * q; s['wall'] += .05 * q; s['cam']['sy'] += RISE[fmt] * (1 - S(t, .030, .098))
+        if t < .075: s['slide'] = 1.; s['edge'] = .02 * (1 - S(t, .050, .074))
     return s
+RISE = {'desktop': -.160, 'mobile': 0.}                   # lifts the picture so that the horizontal seam runs above the big lettering of the page
 
 # ---------- clips ----------
 WORK = dict(BASE, num=0, cardT=0., cardF=1., edge=.8, rim=1.)
@@ -186,15 +190,15 @@ def run(clip, fmt, pv, setup, shoot, only=None):
     import time; sc = bpy.context.scene; res = CLIPS[clip][2] or FMT[fmt]; n = bake(clip, fmt); k = int(os.environ.get('PVK', 4)) if pv else 1; setup(sc, 12 if pv else SPP, .1 if pv else .03, res[0] // k, res[1] // k); r = sc.render; g = CLIPS[clip][3]
     r.use_border = r.use_crop_to_border = bool(g)
     if g: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = g[fmt]
-    d = os.path.join(ROOT, 'renders', 'preview' if pv else 'final', clip + '_' + fmt); os.makedirs(d, exist_ok=True)
-    for i in (only or range(n)):
+    d = os.path.join(ROOT, 'renders', os.environ.get('OUT') or ('preview' if pv else 'final'), clip + '_' + fmt); os.makedirs(d, exist_ok=True)
+    for i in (only or range(int(os.environ.get('LAST', n)))):              # LAST=28: only the first 28
         p = os.path.join(d, '%04d.png' % i)
         if os.path.exists(p) and not only: continue
         sc.frame_set(i); levels(state(clip, i, fmt, n)); shoot(p)
 def sub(clip, fmt, spec, setup, shoot):
     """Extra true frames between the numbered ones, for a smoother film. spec '28-72:4,176-196:2' = between 28 and 72 every quarter frame ... -> renders/extra/<clip>_<fmt>/0028_25.png"""
     sc = bpy.context.scene; n = bake(clip, fmt); setup(sc, SPP, .03, *FMT[fmt]); sc.render.use_border = sc.render.use_crop_to_border = False
-    d = os.path.join(ROOT, 'renders', 'extra', clip + '_' + fmt); os.makedirs(d, exist_ok=True)
+    d = os.path.join(ROOT, 'renders', os.environ.get('OUT') or 'extra', clip + '_' + fmt); os.makedirs(d, exist_ok=True)
     for part in spec.split(','):
         r, k = part.split(':'); a, b = map(int, r.split('-')); k = int(k)
         for j in sorted(range((b - a) * k), key=lambda j: j % k != k // 2):          # the middle ones first: useful even when stopped halfway

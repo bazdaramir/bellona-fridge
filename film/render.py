@@ -47,5 +47,6 @@ if __name__ == '__main__':
             for n in (a[1].split(',') if a[1] != 'all' else animate.LOOKS): asp = animate.look(n); setup(sc, s, .03, w if asp >= 1 else int(w * asp), int(w / asp) if asp >= 1 else w, False); shoot(os.path.join(out, n + '.png'))
         elif a[0] == 'stills': animate.stills(animate.STILLS if a[1] == 'all' else a[1].split(','), a[2].split(','), a[3:] == ['preview'], setup, shoot)
         elif a[0] == 'at': animate.run(a[1], a[2], a[4:] == ['preview'], setup, shoot, [int(x) for x in a[3].split(',')])   # single frames, always rendered
+        elif a[0] == 'relabel': import fridge, materials; animate.apply(dict(animate.BASE, cam=animate.cam_front('desktop'))); fridge.relabel(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, a[1]))   # new name on the door of a built scene
         elif a[0] == 'sub': animate.sub(a[1], a[2], a[3], setup, shoot)       # extra frames between the numbered ones
         else: animate.run(a[1], a[2], len(a) > 3 and a[3] == 'preview', setup, shoot)

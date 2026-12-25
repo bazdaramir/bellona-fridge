@@ -20,9 +20,9 @@ The scans are not stored in this repository; `node film/fetch.mjs` downloads the
 The page is set in Estedad by the Estedad Project Authors, SIL Open Font License 1.1, through `@fontsource-variable/estedad`.
 https://github.com/aminabedi68/Estedad
 
-The BELLONA lettering is drawn for this project (`web/src/mark.ts`).
+The BELLONA lettering is drawn for this project (`web/src/mark.ts` on the page, `film/wordmark.py` on the door).
 
-On the machine itself: Vazirmatn by Saber Rastikerdar, SIL Open Font License 1.1. The debossed wordmark and the digits on the display are outlines of this font (`assets/font/glyphs.json`).
+On the machine itself: Vazirmatn by Saber Rastikerdar, SIL Open Font License 1.1. The digits on the display are outlines of this font (`assets/font/glyphs.json`).
 https://github.com/rastikerdar/vazirmatn
 
 ## Software

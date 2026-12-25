@@ -31,6 +31,27 @@ def contours(cmds):
         x, y = pts(c)[0]; best = [o for o in out if min(p[0] for p in pts(o[0])) < x < max(p[0] for p in pts(o[0])) and min(p[1] for p in pts(o[0])) < y < max(p[1] for p in pts(o[0]))]; min(best or out, key=lambda o: abs(area(pts(o[0]))))[1].extend(c)
     return [o[1] for o in out]
 
+def wordmark(wide=.170, cx=.245, z=.905):
+    """BELLONA, low on the right door: a shallow debossed recess with a bronze floor."""
+    import bmesh, wordmark as W
+    c, w = W.cmds(); sc = wide / w; E = M['enamel']; fr = bpy.data.objects['frontdoorR']; fr.modifiers.clear(); tools = bpy.data.collections.new('deboss')
+    for q in c:
+        for k in ('y', 'y1', 'y2'):
+            if k in q: q[k] -= 100                       # baseline at 0
+    for k, part in enumerate(contours(c)):
+        cut = outline('wm%d' % k, part, sc, (cx - wide / 2, F, z), .0009, E, 'doorR'); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(cut.evaluated_get(bpy.context.evaluated_depsgraph_get())); co = bpy.data.objects.new('wmsolid', me); tools.objects.link(co); bpy.context.scene.collection.objects.link(co); co.matrix_world = cut.matrix_world.copy()
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+        bo = fr.modifiers.new('deboss%d' % k, 'BOOLEAN'); bo.object = co; bo.operation = 'DIFFERENCE'; bo.solver = 'EXACT'; cut.data.extrude = .00012; cut.location.y = F + .00076 - GROUPS['doorR']['pivot'][1]; cut.data.materials[0] = M['bronze_x']
+    bpy.context.view_layer.update(); me2 = bpy.data.meshes.new_from_object(fr.evaluated_get(bpy.context.evaluated_depsgraph_get())); fr.modifiers.clear(); fr.data = me2
+    for p in me2.polygons: p.use_smooth = abs(p.normal.y) < .9995
+    fr.modifiers.new('wn', 'WEIGHTED_NORMAL').keep_sharp = True
+    for o in list(tools.objects): bpy.data.objects.remove(o)
+def relabel():
+    """Swaps the name in a scene that is already built: a fresh right door front, then the wordmark."""
+    for o in list(bpy.data.objects):
+        if o.name == 'frontdoorR' or (o.name[:2] == 'wm' and o.name[2:].isdigit()): bpy.data.objects.remove(o)
+    slab('frontdoorR', (GAP + CH, HW, DZ0, DZ1), F, SEAM, M['enamel'], 'doorR', back=False); wordmark()
+
 def build():
     G = json.load(open(os.path.join(ROOT, 'assets', 'font', 'glyphs.json')))
     group('machine'); m = 'machine'
@@ -63,17 +84,7 @@ def build():
         slab('hblock', (*R(s * .345, s * .425), -.285, -.222), DZ1 - .002, DZ1 + .0135, M['grey_plastic'], 'shell', 'z', b=.002, r=.008)
         for k in (.36, .41): lathe('screw', [(0, .0032), (.0035, .003), (.0045, .0015), (.0045, 0)], M['steel_z'], 'shell', (s * k, -.250, DZ1 + .0165), 16)
     slab('flap', (-.024, .024, DZ0 + .05, DZ1 - .05), -.2895, -.279, M['liner'], 'flap', b=.003, r=.004); slab('flapst', (-.019, .019, DZ0 + .055, DZ1 - .055), -.2903, -.289, M['steel_z'], 'flap', b=.0004, r=.003)
-    # wordmark, low on the right door: a shallow debossed recess
-    w = G['wordmark']; sc = .066 / (w['box']['x2'] - w['box']['x1']); ox = .245 - .033 - w['box']['x1'] * sc; fr = bpy.data.objects['frontdoorR']; fr.modifiers.clear(); tools = bpy.data.collections.new('deboss'); inlay = []
-    import bmesh
-    for k, part in enumerate(contours(w['cmds'])):      # neighbouring letters overlap, so every shape is cut on its own
-        cut = outline('wm%d' % k, part, sc, (ox, F, .905), .0009, E, 'doorR'); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(cut.evaluated_get(bpy.context.evaluated_depsgraph_get())); co = bpy.data.objects.new('wmsolid', me); tools.objects.link(co); bpy.context.scene.collection.objects.link(co); co.matrix_world = cut.matrix_world.copy()
-        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
-        bo = fr.modifiers.new('deboss%d' % k, 'BOOLEAN'); bo.object = co; bo.operation = 'DIFFERENCE'; bo.solver = 'EXACT'; cut.data.extrude = .00012; cut.location.y = F + .00076 + k * .00001 - GROUPS['doorR']['pivot'][1]; cut.data.materials[0] = M['bronze_x']
-    bpy.context.view_layer.update(); me2 = bpy.data.meshes.new_from_object(fr.evaluated_get(bpy.context.evaluated_depsgraph_get())); fr.modifiers.clear(); fr.data = me2
-    for p in me2.polygons: p.use_smooth = abs(p.normal.y) < .9995
-    fr.modifiers.new('wn', 'WEIGHTED_NORMAL').keep_sharp = True
-    for o in list(tools.objects): bpy.data.objects.remove(o)
+    wordmark()
     # ---------------- display and niche
     g = 'doorL'; slab('display', DI, F - .0014, F + .002, M['display_glass'], g, b=.0012, r=.010)
     ring('dispgap', DI, [(-.0009, F + .0002), (-.0009, F - .0004), (.0004, F - .0004), (.0004, F + .0002)], M['black_satin'], g, r=.0108)
