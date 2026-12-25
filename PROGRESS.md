@@ -37,4 +37,5 @@
 - [x] The user's picture is the start of the film: the closed door in the dark, light only in its seams (animate.py film(), t < .1). 84 frames rendered whole into renders/open/.
 - [x] BELLONA on the door: film/wordmark.py, fridge.wordmark(); scene film/build/bellona-en.blend (`render.py -- relabel`). Every other picture gets only the small piece of door around the name (film/badge.py -> renders/badge/), laid over by web/tools/badge.mjs while encoding.
 - The laptop's graphics driver hangs on some of these small pieces; film/render_opening.sh kills and retries, but the T4 on Colab did the rest in a few minutes (renders/colab/badge/badges.py).
+- [x] Phone clips have the new opening and name too.
 - On low screens film.ts shows the foot of the picture at the opening, so the lit seam stays above the lettering.
